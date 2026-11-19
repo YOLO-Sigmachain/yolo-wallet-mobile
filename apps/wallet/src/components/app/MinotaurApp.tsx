@@ -14,6 +14,7 @@ import store from '@/store';
 
 import AppTheme from '../app-theme/AppTheme';
 import Database from '../database/Database';
+import ManualPasteDialog from '../manual-paste/ManualPasteDialog';
 import QrCodeReaderView from '../qr-code-scanner/QrCodeReaderView';
 import MessageHandler from './MessageHandler';
 import createStyle from './safe-area-style';
@@ -42,6 +43,7 @@ const MinotaurApp = () => {
     <AppTheme>
       <MessageHandler>
         <style type="text/css">{style}</style>
+        <ManualPasteDialog />
         <Database>
           <Provider store={store}>
             <MemoryRouter>

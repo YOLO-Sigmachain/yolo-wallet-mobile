@@ -19,7 +19,7 @@ import { MAIN_NET_LABEL, TEST_NET_LABEL } from '@minotaur-ergo/types';
 // apps/wallet/ios/App/App.xcodeproj/project.pbxproj.
 // apps/wallet/src/yolo-fork.spec.ts checks that they all agree.
 export const APP_ID = 'org.yolo.wallet';
-export const APP_NAME = 'YOLO Wallet';
+export const APP_NAME = 'Yolo Mobile Wallet';
 export const TICKER = 'YOLO';
 // Same nano unit as Ergo: 1 YOLO = 10^9 nano.
 export const COIN_DECIMALS = 9;

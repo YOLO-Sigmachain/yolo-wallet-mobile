@@ -48,7 +48,7 @@ const TxSignValuesContent = (props: WalletSignNormalPropsType) => {
         <React.Fragment>
           <Box display="flex" justifyContent="center">
             <Avatar
-              src="/ergo.svg"
+              src="/yolo-logo.png"
               alt="transaction icon"
               sx={{ width: '48px', height: '48px', borderRadius: '40px' }}
             />

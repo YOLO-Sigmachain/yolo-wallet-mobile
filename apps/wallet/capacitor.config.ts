@@ -2,7 +2,7 @@ import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'org.yolo.wallet',
-  appName: 'YOLO Wallet',
+  appName: 'Yolo Mobile Wallet',
   webDir: 'dist',
   android: {
     allowMixedContent: true,

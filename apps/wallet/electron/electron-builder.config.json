@@ -1,6 +1,6 @@
 {
   "appId": "org.yolo.wallet",
-  "productName": "YOLO Wallet",
+  "productName": "Yolo Mobile Wallet",
   "directories": {
     "buildResources": "resources"
   },

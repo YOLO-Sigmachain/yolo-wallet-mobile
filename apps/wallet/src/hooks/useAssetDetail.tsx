@@ -25,7 +25,7 @@ const useAssetDetail = (assetId: string, networkType: string) => {
     if (!loading && assetId !== details.tokenId) {
       setLoading(true);
       if (assetId === '') {
-        const logoPath = `/ergo.svg`;
+        const logoPath = `/yolo-logo.png`;
         setDetails({
           name: TICKER,
           logoPath: logoPath,

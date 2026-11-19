@@ -137,7 +137,7 @@ describe('YOLO chain config', () => {
    * @target Brand and coin values
    */
   it('has the YOLO brand values', () => {
-    expect(APP_NAME).toBe('YOLO Wallet');
+    expect(APP_NAME).toBe('Yolo Mobile Wallet');
     expect(APP_ID).toBe('org.yolo.wallet');
     expect(TICKER).toBe('YOLO');
     expect(COIN_DECIMALS).toBe(9);

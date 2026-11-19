@@ -46,7 +46,7 @@ const TxDisplay = ({ tx, boxes, wallet, date }: TxDisplayPropsType) => {
       <Box>
         <Box display="flex" justifyContent="center">
           <Avatar
-            src="/ergo.svg"
+            src="/yolo-logo.png"
             sx={{ width: '48px', height: '48px', borderRadius: '40px' }}
           />
         </Box>
