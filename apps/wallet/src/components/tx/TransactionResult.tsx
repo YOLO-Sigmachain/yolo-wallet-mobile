@@ -1,4 +1,5 @@
 import { MAIN_NET_LABEL, TxStatus } from '@minotaur-ergo/types';
+import { PRICE_FEEDS_ENABLED } from '@minotaur-ergo/utils';
 import TrendingDownIcon from '@mui/icons-material/TrendingDown';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import { Box, Typography } from '@mui/material';
@@ -21,7 +22,7 @@ const TransactionResult = (props: TransactionResultPropsType) => {
 
   const iconSx = { fontSize: 16 };
 
-  return props.networkType === MAIN_NET_LABEL ? (
+  return PRICE_FEEDS_ENABLED && props.networkType === MAIN_NET_LABEL ? (
     <Box
       sx={{
         display: 'flex',

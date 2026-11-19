@@ -2,7 +2,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { Box, Divider, IconButton, Typography } from '@mui/material';
 import Dialog from '@mui/material/Dialog';
 
-import { openTxInBrowser } from '../../../action/tx';
+import { hasExplorer, openTxInBrowser } from '../../../action/tx';
 import SvgIcon from '../../../icons/SvgIcon';
 import DisplayId from '../../display-id/DisplayId';
 import StateMessage from '../../state-message/StateMessage';
@@ -26,6 +26,8 @@ const SuccessSend = (props: SuccessSendPropsType) => {
     <SvgIcon icon="warning" color="error" />
   );
 
+  // While the explorer URL is a placeholder the id is plain text.
+  const linkable = hasExplorer(props.networkType);
   const openTx = () => {
     if (props.id) {
       openTxInBrowser(props.networkType, props.id);
@@ -53,8 +55,8 @@ const SuccessSend = (props: SuccessSendPropsType) => {
       <Divider sx={{ my: 3 }} />
       {props.id ? (
         <DisplayId
-          style={{ cursor: 'pointer' }}
-          onClick={openTx}
+          style={linkable ? { cursor: 'pointer' } : undefined}
+          onClick={linkable ? openTx : undefined}
           variant="body2"
           color="textSecondary"
           id={props.id}

@@ -2,7 +2,7 @@ import * as wasm from '@minotaur-ergo/ergo-lib';
 import { DerivedWalletAddress } from '@minotaur-ergo/types';
 import { mnemonicToSeedSync } from 'bip39';
 
-import { getChain } from './network';
+import { getChainStrict } from './network';
 import { bip32 } from './xpub';
 
 const RootPathWithoutIndex = "m/44'/429'/0'/0";
@@ -40,7 +40,7 @@ const findWalletAddresses = async (
   networkType: string,
 ) => {
   const addresses: DerivedWalletAddress[] = [];
-  const network = getChain(networkType).getNetwork();
+  const network = getChainStrict(networkType).getNetwork();
   const firstAddress = await derive(0);
   addresses.push({
     address: firstAddress.address,

@@ -1,5 +1,6 @@
 import { useContext, useEffect } from 'react';
 
+import { NetworkPrefix } from '@minotaur-ergo/ergo-lib';
 import {
   getBase58ExtendedPublicKey,
   isValidAddress,
@@ -15,12 +16,14 @@ interface AddressOrXPubPropsType {
   setValue: (value: string) => unknown;
   setHasError: (hasError: boolean) => unknown;
   label: string;
+  // When set, an address must be valid for this network prefix.
+  network?: NetworkPrefix;
 }
 
 const AddressOrXPub = (props: AddressOrXPubPropsType) => {
   useEffect(() => {
     props.setHasError(
-      !isValidAddress(props.value) &&
+      !isValidAddress(props.value, props.network) &&
         getBase58ExtendedPublicKey(props.value) === undefined,
     );
   });

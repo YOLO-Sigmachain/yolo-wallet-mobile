@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 
-import * as wasm from '@minotaur-ergo/ergo-lib';
 import { DAppPropsType, UnsignedGeneratedTx } from '@minotaur-ergo/types';
 import { boxesToArrayBox } from '@minotaur-ergo/utils';
 import {
@@ -14,12 +13,14 @@ import {
   Typography,
 } from '@mui/material';
 
+import { getReduced } from '@/action/tx';
 import DisplayId from '@/components/display-id/DisplayId';
 import LoadingPage from '@/components/loading-page/LoadingPage';
 
+import { buildConsolidationTx } from './buildConsolidationTx';
 import getColor from './getColor';
 import OldestBoxAge from './OldestBoxAge';
-import { CONSOLIDATE_FEE, IMPLEMENTOR, TRANSACTION_FEE } from './parameters';
+import { CONSOLIDATE_AGE_YEARS } from './parameters';
 import UnspentBoxesCount from './UnspentBoxesCount';
 import useAddressBoxes from './useAddressBoxes';
 import useAddresses from './useAddresses';
@@ -36,7 +37,7 @@ const BoxConsolidation = (props: DAppPropsType) => {
     }
   };
   const boxCountConsolidate = state.boxesCount >= 100;
-  const ageConsolidate = state.oldestAge >= 3.0;
+  const ageConsolidate = state.oldestAge >= CONSOLIDATE_AGE_YEARS;
   const consolidate = boxCountConsolidate || ageConsolidate;
   const generateTransaction = () => {
     if (!generating) {
@@ -47,79 +48,27 @@ const BoxConsolidation = (props: DAppPropsType) => {
           [],
           addresses.addresses[selectedAddress],
         )
-        .then((covering) => {
-          const height = state.height;
-          const boxArray = boxesToArrayBox(covering.boxes);
-          const totalErg = boxArray
-            .map((item) => BigInt(item.value().as_i64().to_str()))
-            .reduce((a, b) => a + b, 0n);
-          const outputCandidates = wasm.ErgoBoxCandidates.empty();
-          const consolidated = new wasm.ErgoBoxCandidateBuilder(
-            wasm.BoxValue.from_i64(
-              wasm.I64.from_str(
-                (totalErg - TRANSACTION_FEE - CONSOLIDATE_FEE).toString(),
-              ),
-            ),
-            wasm.Contract.pay_to_address(
-              wasm.Address.from_base58(addresses.addresses[selectedAddress]),
-            ),
-            height,
-          );
-          const tokensAmount = new Map<string, bigint>();
-          boxArray.forEach((box) => {
-            const tokens = box.tokens();
-            for (let index = 0; index < tokens.len(); index++) {
-              const token = tokens.get(index);
-              const tokenId = token.id().to_str();
-              const amount = BigInt(token.amount().as_i64().to_str());
-              tokensAmount.set(
-                tokenId,
-                amount + (tokensAmount.get(tokenId) ?? 0n),
-              );
-            }
-          });
-          tokensAmount.forEach((value, key) => {
-            consolidated.add_token(
-              wasm.TokenId.from_str(key),
-              wasm.TokenAmount.from_i64(wasm.I64.from_str(value.toString())),
-            );
-          });
-          outputCandidates.add(consolidated.build());
-          if (CONSOLIDATE_FEE > 0n) {
-            const feeBox = new wasm.ErgoBoxCandidateBuilder(
-              wasm.BoxValue.from_i64(
-                wasm.I64.from_str(CONSOLIDATE_FEE.toString()),
-              ),
-              wasm.Contract.pay_to_address(
-                wasm.Address.from_base58(IMPLEMENTOR),
-              ),
-              height,
-            ).build();
-            outputCandidates.add(feeBox);
-          }
-          const tx = wasm.TxBuilder.new(
-            new wasm.BoxSelection(
-              covering.boxes,
-              new wasm.ErgoBoxAssetsDataList(),
-            ),
-            outputCandidates,
-            height,
-            wasm.BoxValue.from_i64(
-              wasm.I64.from_str(TRANSACTION_FEE.toString()),
-            ),
-            wasm.Address.from_base58(addresses.addresses[selectedAddress]),
-          ).build();
-          const reduced = wasm.ReducedTransaction.from_unsigned_tx(
-            tx,
+        .then(async (covering) => {
+          const tx = buildConsolidationTx(
             covering.boxes,
-            wasm.ErgoBoxes.empty(),
-            props.chain.fakeContext(),
+            addresses.addresses[selectedAddress],
+            state.height,
+          );
+          // Reduce against the node's real context, not the fake one.
+          const reduced = await getReduced(
+            props.networkType,
+            tx,
+            boxesToArrayBox(covering.boxes),
           );
           const request: UnsignedGeneratedTx = {
             boxes: covering.boxes,
             tx: reduced,
           };
           props.signAndSendTx(request);
+          setGenerating(false);
+        })
+        .catch((e) => {
+          props.showNotification(`${e}`, 'error');
           setGenerating(false);
         });
     }

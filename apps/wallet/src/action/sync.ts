@@ -1,5 +1,9 @@
 import { AbstractNetwork, StateWallet } from '@minotaur-ergo/types';
-import { createEmptyArrayWithIndex, getChain } from '@minotaur-ergo/utils';
+import {
+  assertNodeIdentity,
+  createEmptyArrayWithIndex,
+  getChain,
+} from '@minotaur-ergo/utils';
 
 import Address from '@/db/entities/Address';
 import { AddressValueType } from '@/db/entities/AddressValueInfo';
@@ -168,6 +172,8 @@ const verifyAddress = async (addressId: number) => {
 };
 
 const syncWallet = async (wallet: StateWallet) => {
+  // Refuse to sync from a node that is not a YOLO node (throws).
+  await assertNodeIdentity(wallet.networkType);
   const network = getChain(wallet.networkType).getNetwork();
   const height = await network.getHeight();
   const addresses = await AddressDbAction.getInstance().getWalletAddresses(
@@ -189,25 +195,30 @@ const syncWallet = async (wallet: StateWallet) => {
   await Promise.all(
     addresses.map(async (address) => {
       try {
+        // syncBoxes reports the height it saved through this callback. On
+        // the node backend that is the indexed height, which can be below
+        // the full height, so the balance check is gated on it.
+        let savedHeight: number | undefined;
         const syncResult = await network.syncBoxes(
           address.address,
           address.process_height,
-          (newHeight) =>
-            AddressDbAction.getInstance().updateAddressHeight(
+          async (newHeight) => {
+            await AddressDbAction.getInstance().updateAddressHeight(
               address.id,
               newHeight,
-            ),
+            );
+            savedHeight = newHeight;
+          },
           (info) => BoxDbAction.getInstance().insertOrUpdateBox(info, address),
           (boxId, details) =>
             BoxDbAction.getInstance().spendBox(boxId, details),
         );
-        if (syncResult) {
-          const verifyHeight = await network.getHeight();
+        if (syncResult && savedHeight !== undefined) {
           const dbAddresses =
             await AddressDbAction.getInstance().getAddressById(address.id);
           if (
             dbAddresses.length > 0 &&
-            dbAddresses[0].process_height === verifyHeight
+            dbAddresses[0].process_height === savedHeight
           ) {
             await verifyAddress(address.id);
           }

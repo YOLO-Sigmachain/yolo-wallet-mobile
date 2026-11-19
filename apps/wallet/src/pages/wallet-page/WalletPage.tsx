@@ -6,7 +6,6 @@ import { ConfigType, GlobalStateType, StateWallet } from '@minotaur-ergo/types';
 
 import { ConfigDbAction } from '@/action/db';
 import ChangeWalletPassword from '@/pages/settings/ChangeWalletPassword';
-import BuyErg from '@/pages/wallet-page/buy-erg/BuyErg';
 import WalletTransactionDetails from '@/pages/wallet-page/transaction/WalletTransactionDetail';
 import { WalletPageSuffix } from '@/router/routerMap';
 import store from '@/store';
@@ -112,10 +111,6 @@ const WalletPage = () => {
       <Route
         path={WalletPageSuffix.WalletDAppView}
         element={<WalletDAppViewPage wallet={wallet} />}
-      />
-      <Route
-        path={WalletPageSuffix.WalletBuy}
-        element={<BuyErg wallet={wallet} />}
       />
     </Routes>
   );

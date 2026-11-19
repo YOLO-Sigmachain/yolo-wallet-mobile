@@ -6,7 +6,7 @@ import {
   MAIN_NET_LABEL,
   TokenBalance,
 } from '@minotaur-ergo/types';
-import { ergPriceCurrency } from '@minotaur-ergo/utils';
+import { ergPriceCurrency, PRICE_FEEDS_ENABLED } from '@minotaur-ergo/utils';
 
 import { useTokensTotalInErg } from '@/hooks/useTokensTotalInErg';
 
@@ -43,7 +43,8 @@ const BalanceDisplay = (props: BalanceDisplayPropsType) => {
 
   const value = ergPriceCurrency(props.amount + totalTokensInErg, ergPrice);
 
-  return !props.networkType || props.networkType === MAIN_NET_LABEL ? (
+  return PRICE_FEEDS_ENABLED &&
+    (!props.networkType || props.networkType === MAIN_NET_LABEL) ? (
     <span onClick={switchDisplay}>
       {props.before}
       {symbol?.direction === 'l'

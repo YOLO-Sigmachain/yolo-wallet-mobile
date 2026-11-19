@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
 import { ConfigType, DisplayType, GlobalStateType } from '@minotaur-ergo/types';
+import { PRICE_FEEDS_ENABLED } from '@minotaur-ergo/utils';
 import { getCurrencySymbol } from '@minotaur-ergo/utils/src/currency';
 import { Box, Stack } from '@mui/material';
 
@@ -97,18 +98,20 @@ const GlobalSettings = () => {
             value={hideValues}
             onChange={saveHideValues}
           />
-          <SolitarySelectField
-            label="Currency conversion"
-            showSearch={true}
-            value={`${currency} (${getCurrencySymbol(currency).symbol})`}
-            options={currencies}
-            onChange={saveCurrency}
-            onOpen={() => {
-              getCurrencies().then((data) => {
-                setCurrencies(data);
-              });
-            }}
-          />
+          {PRICE_FEEDS_ENABLED ? (
+            <SolitarySelectField
+              label="Currency conversion"
+              showSearch={true}
+              value={`${currency} (${getCurrencySymbol(currency).symbol})`}
+              options={currencies}
+              onChange={saveCurrency}
+              onOpen={() => {
+                getCurrencies().then((data) => {
+                  setCurrencies(data);
+                });
+              }}
+            />
+          ) : undefined}
           <SolitarySelectField
             label="Display Mode"
             value={displayMode}
@@ -136,7 +139,7 @@ const GlobalSettings = () => {
           />
           <ActionButton
             label="Network Settings"
-            helperText="Choose how the wallet connects to the Mainnet and Testnet networks."
+            helperText="Set the node URL for YOLO Mainnet and YOLO Testnet."
             onClick={() => navigate(getRoute(RouteMap.NetworkSettings, {}))}
           />
         </Stack>

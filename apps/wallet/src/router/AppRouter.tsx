@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 import { Route, Routes } from 'react-router-dom';
 
 import { GlobalStateType } from '@minotaur-ergo/types';
+import { PRICE_FEEDS_ENABLED } from '@minotaur-ergo/utils';
 
 import Splash from '@/components/splash/Splash';
 import useBalanceChart from '@/hooks/useBalanceChart';
@@ -30,17 +31,25 @@ import Wallets from '@/pages/wallets/Wallets';
 
 import { RouteMap } from './routerMap';
 
-const AppRouter = () => {
-  const { initialized } = useInitConfig();
-  useUpdater();
+// Price, token value and balance chart feeds call CoinGecko and Crux Finance
+// for Ergo data. They are off for YOLO (PRICE_FEEDS_ENABLED in the chain
+// config). Crux was also sent every token id held by the wallet.
+const PriceFeeds = () => {
   usePriceUpdate();
   useTokenPrice();
   useBalanceChart();
+  return null;
+};
+
+const AppRouter = () => {
+  const { initialized } = useInitConfig();
+  useUpdater();
   const { hasPin, locked } = useSelector(
     (state: GlobalStateType) => state.config.pin,
   );
   return initialized ? (
     <React.Fragment>
+      {PRICE_FEEDS_ENABLED ? <PriceFeeds /> : undefined}
       {hasPin && locked ? <EnterPin /> : undefined}
       <div style={{ display: hasPin && locked ? 'none' : 'block' }}>
         <Routes>

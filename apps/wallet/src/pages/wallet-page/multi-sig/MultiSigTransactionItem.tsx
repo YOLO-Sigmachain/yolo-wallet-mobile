@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 
 import { StateWallet } from '@minotaur-ergo/types';
+import { TICKER } from '@minotaur-ergo/utils';
 import { Box, Card, CardActionArea, Typography, useTheme } from '@mui/material';
 
 import ErgAmountDisplay from '@/components/amounts-display/ErgAmount';
@@ -65,7 +66,7 @@ const MultiSigTransactionItem = (props: MultiSigTransactionItemPropsType) => {
           <Typography variant="body2" color="textSecondary">
             Income:
             <ErgAmountDisplay amount={props.ergIn} />
-            <small>ERG</small>{' '}
+            <small>{TICKER}</small>{' '}
             {props.tokensIn ? ` And ${props.tokensIn} Tokens` : null}
           </Typography>
         ) : null}
@@ -73,7 +74,7 @@ const MultiSigTransactionItem = (props: MultiSigTransactionItemPropsType) => {
           <Typography variant="body2" color="textSecondary">
             Spent:
             <ErgAmountDisplay amount={props.ergOut} />
-            <small>ERG</small>{' '}
+            <small>{TICKER}</small>{' '}
             {props.tokensOut ? ` And ${props.tokensOut} Tokens` : null}
           </Typography>
         ) : null}

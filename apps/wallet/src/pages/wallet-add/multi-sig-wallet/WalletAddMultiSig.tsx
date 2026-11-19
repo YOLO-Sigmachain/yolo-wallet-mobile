@@ -1,8 +1,7 @@
 import React, { useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { MAIN_NET_LABEL } from '@minotaur-ergo/types';
-import { createEmptyArray } from '@minotaur-ergo/utils';
+import { createEmptyArray, DEFAULT_NETWORK_LABEL } from '@minotaur-ergo/utils';
 import { getBase58ExtendedPublicKey } from '@minotaur-ergo/utils/src/xpub';
 import { Button, CircularProgress, Grid } from '@mui/material';
 
@@ -31,7 +30,7 @@ const WalletAddMultiSig = () => {
   const [values, setValues] = useState({
     name: '',
     version: 1,
-    network: MAIN_NET_LABEL,
+    network: DEFAULT_NETWORK_LABEL,
     xPubs: [''],
     threshold: 2,
     signers: 2,

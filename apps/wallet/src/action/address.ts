@@ -10,7 +10,7 @@ import {
   calcPathFromIndex,
   decrypt,
   deriveAddressFromXPub,
-  getChain,
+  getChainStrict,
   getNewAddressName,
   int8Vlq,
   iterateIndexes,
@@ -100,7 +100,7 @@ const deriveMultiSigWalletAddress = async (
   return deriveMultiSigWalletAddressFromXPubs(
     extended_keys,
     wallet.requiredSign,
-    getChain(wallet.networkType).prefix,
+    getChainStrict(wallet.networkType).prefix,
     wallet.version,
     usedIndex,
   );
@@ -119,7 +119,7 @@ const deriveNormalWalletAddress = async (
     index === undefined
       ? (await AddressDbAction.getInstance().getLastAddressIndex(walletId)) + 1
       : index;
-  const chain = getChain(networkType);
+  const chain = getChainStrict(networkType);
   return deriveAddressFromXPub(xPub, chain.prefix, usedIndex);
 };
 

@@ -1,8 +1,10 @@
 import React from 'react';
 
+import { STORAGE_RENT_PERIOD_BLOCKS } from '@minotaur-ergo/utils';
 import { Typography } from '@mui/material';
 
 import ConsolidateIndicator from './ConsolidateIndicator';
+import { STORAGE_RENT_AGE_YEARS } from './parameters';
 
 interface OldestBoxAgePropsType {
   age: number;
@@ -23,7 +25,9 @@ const OldestBoxAge = (props: OldestBoxAgePropsType) => {
       </Typography>
       <ConsolidateIndicator consolidate={props.consolidate} />
       <Typography variant="body2" color="textSecondary" pl={4} mb={3}>
-        Storage rent will be applied on boxes older than 4 years.
+        Storage rent applies to boxes older than{' '}
+        {STORAGE_RENT_PERIOD_BLOCKS.toLocaleString('en-US')} blocks, about{' '}
+        {STORAGE_RENT_AGE_YEARS.toFixed(1)} years at 30 second blocks.
       </Typography>
     </React.Fragment>
   );

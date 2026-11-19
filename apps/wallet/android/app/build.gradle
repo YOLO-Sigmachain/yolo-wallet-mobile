@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace "io.github.minotaur_ergo.minotaur"
+    namespace "org.yolo.wallet"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "io.github.minotaur_ergo.minotaur"
+        applicationId "org.yolo.wallet"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
@@ -23,6 +23,24 @@ android {
         }
     }
 }
+
+// Refuse to build from a web build that is not for release.
+// apps/wallet/vite.config.ts writes YOLO_NOT_FOR_RELEASE into the web build
+// when YOLO_ALLOW_PLACEHOLDER_MAINNET_NODE=1 was used, and cap sync copies it
+// into src/main/assets/public. See cli/check-release-marker.js.
+tasks.register('checkYoloReleaseMarker') {
+    def marker = file('src/main/assets/public/YOLO_NOT_FOR_RELEASE')
+    doLast {
+        if (marker.exists()) {
+            throw new GradleException(
+                "Refusing to build: ${marker} exists. This web build was made with " +
+                "YOLO_ALLOW_PLACEHOLDER_MAINNET_NODE=1 and is not for release. Set a real " +
+                "https mainnet node URL in packages/utils/src/network/config.ts and " +
+                "rebuild without the opt-in.")
+        }
+    }
+}
+preBuild.dependsOn 'checkYoloReleaseMarker'
 
 repositories {
     flatDir{

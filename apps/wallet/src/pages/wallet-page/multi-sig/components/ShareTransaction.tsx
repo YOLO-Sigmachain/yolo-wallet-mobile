@@ -1,6 +1,6 @@
 import { useContext, useMemo } from 'react';
 
-import { MultiSigDataShare } from '@minotaur-ergo/types';
+import { MultiSigDataShare, QrCodeTypeEnum } from '@minotaur-ergo/types';
 import { Box, Typography } from '@mui/material';
 
 import { serialize } from '@/action/box';
@@ -33,7 +33,7 @@ const ShareTransaction = () => {
       <Typography gutterBottom>
         Please share transaction data to the other signers.
       </Typography>
-      <DisplayQRCode value={data} type="MSR" />
+      <DisplayQRCode value={data} type={QrCodeTypeEnum.MultiSigRequest} />
     </Box>
   );
 };

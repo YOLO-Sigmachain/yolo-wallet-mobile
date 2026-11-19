@@ -25,12 +25,12 @@ export const configInitialState: ConfigStateType = {
   qrCamera: '',
   network: {
     mainnet: {
-      backend: NETWORK_BACKEND.EXPLORER,
+      backend: NETWORK_BACKEND.NODE,
       explorer: DEFAULT_EXPLORER.mainnet,
       node: DEFAULT_NODE.mainnet,
     },
     testnet: {
-      backend: NETWORK_BACKEND.EXPLORER,
+      backend: NETWORK_BACKEND.NODE,
       explorer: DEFAULT_EXPLORER.testnet,
       node: DEFAULT_NODE.testnet,
     },

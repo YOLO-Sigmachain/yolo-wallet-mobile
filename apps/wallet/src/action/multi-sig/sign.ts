@@ -8,6 +8,7 @@ import {
 import { boxArrayToBoxes, fakeContext } from '@minotaur-ergo/utils';
 
 import { updateMultiSigRow } from '@/action/multi-sig/store';
+import { verifyInputsOnNode } from '@/action/multi-sig/verify';
 import {
   getInputMap,
   getInputPks,
@@ -94,6 +95,10 @@ export const sign = async (
   currentTime: number;
 }> => {
   const inputs = tx.unsigned_tx().inputs();
+  // Check the inputs on the node before signing, also for rows stored
+  // before this check existed.
+  const onNode = await verifyInputsOnNode(inputs, boxes, wallet.networkType);
+  if (!onNode.valid) throw Error(onNode.message);
   const inputMap = getInputMap(wallet, boxes);
   const inputPks = await getInputPks(wallet, signer, inputs, inputMap);
   const txHintBag = generateHints(hints, inputPks, password);

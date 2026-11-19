@@ -34,7 +34,7 @@ const QrCodeReaderWeb = (props: QrCodeReaderWebPropsType) => {
       message.insert(
         isPermissionError(error)
           ? 'No permission to use camera'
-          : 'Could not start the camera. Check that Minotaur has camera access in your system settings and that no other app is using it.',
+          : 'Could not start the camera. Check that the app has camera access in your system settings and that no other app is using it.',
         'error',
       );
       closeQrCode();

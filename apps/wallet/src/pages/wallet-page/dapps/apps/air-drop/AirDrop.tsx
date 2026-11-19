@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import * as wasm from '@minotaur-ergo/ergo-lib';
 import { DAppPropsType, TokenAmount } from '@minotaur-ergo/types';
+import { TICKER } from '@minotaur-ergo/utils';
 import { Box, Button, Divider, Stack, Typography } from '@mui/material';
 
 import ErgAmountDisplay from '@/components/amounts-display/ErgAmount';
@@ -145,7 +146,7 @@ const AirDrop = (props: DAppPropsType) => {
                 fontSize={14}
                 ml={1}
               >
-                ERG
+                {TICKER}
               </Typography>
               <Typography
                 component="span"
@@ -188,7 +189,7 @@ const AirDrop = (props: DAppPropsType) => {
                 fontSize={14}
                 ml={1}
               >
-                ERG
+                {TICKER}
               </Typography>
               <Typography
                 component="span"

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 import * as wasm from '@minotaur-ergo/ergo-lib';
 import { DAppPropsType, TokenAmount } from '@minotaur-ergo/types';
-import { createEmptyArrayWithIndex } from '@minotaur-ergo/utils';
+import { createEmptyArrayWithIndex, TICKER } from '@minotaur-ergo/utils';
 import { Box, Button, Divider, Stack } from '@mui/material';
 
 import FillAmounts from '@/components/select-tokens/FillAmounts';
@@ -123,7 +123,10 @@ const BurnToken = (props: DAppPropsType) => {
       tx.set_token_burn_permit(burnToken);
       await props.signAndSendTx({ tx: tx.build(), boxes });
     } else {
-      props.showNotification('Insufficient Ergs or Token to burn', 'error');
+      props.showNotification(
+        `Insufficient ${TICKER} or token to burn`,
+        'error',
+      );
     }
     setBurning(false);
   };

@@ -35,5 +35,9 @@
   "dependencies": {
     "@actions/core": "^3.0.0",
     "@actions/exec": "^3.0.0"
+  },
+  "overrides": {
+    "ergo-lib-wasm-browser": "file:./vendor/ergo-lib-wasm/ergo-lib-wasm-browser-0.28.0-yolo.2.tgz",
+    "ergo-lib-wasm-nodejs": "file:./vendor/ergo-lib-wasm/ergo-lib-wasm-nodejs-0.28.0-yolo.2.tgz"
   }
 }

@@ -1,15 +1,15 @@
 import { ErgoStateContext, NetworkPrefix } from '@minotaur-ergo/ergo-lib';
-import { TEST_NET_LABEL } from '@minotaur-ergo/types';
 
 import { BaseChain } from './base';
+import { YOLO_TESTNET } from './config';
 import { fakeContext } from './context';
 
 class TestnetChain extends BaseChain {
-  readonly label = TEST_NET_LABEL;
-  readonly prefix = NetworkPrefix.Testnet;
+  readonly label = YOLO_TESTNET.label;
+  readonly prefix: NetworkPrefix = YOLO_TESTNET.prefix;
 
   getExplorerFront(): string {
-    return 'https://testnet.ergoplatform.com';
+    return YOLO_TESTNET.explorerFrontUrl;
   }
 
   fakeContext = (): ErgoStateContext => {

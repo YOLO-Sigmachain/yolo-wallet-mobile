@@ -2,11 +2,11 @@ import React, { useMemo } from 'react';
 
 import * as wasm from '@minotaur-ergo/ergo-lib';
 import { StateWallet, TxStatus } from '@minotaur-ergo/types';
-import { getValueColor } from '@minotaur-ergo/utils';
+import { getValueColor, TICKER } from '@minotaur-ergo/utils';
 import { OpenInNew } from '@mui/icons-material';
 import { Avatar, Box, IconButton, Typography } from '@mui/material';
 
-import { openTxInBrowser } from '@/action/tx';
+import { hasExplorer, openTxInBrowser } from '@/action/tx';
 import ErgAmount from '@/components/amounts-display/ErgAmount';
 import TransactionResult from '@/components/tx/TransactionResult';
 import useIssuedAndBurntTokens from '@/hooks/useIssuedAndBurntTokens';
@@ -59,7 +59,7 @@ const TxDisplay = ({ tx, boxes, wallet, date }: TxDisplayPropsType) => {
             amount={txValues.total > 0 ? txValues.total : -txValues.total}
           />
           <Typography component="span" ml={1}>
-            ERG
+            {TICKER}
           </Typography>
         </Typography>
         <Box display="flex" justifyContent="center" mb={2}>
@@ -86,9 +86,11 @@ const TxDisplay = ({ tx, boxes, wallet, date }: TxDisplayPropsType) => {
         </Typography>
         <Typography mb={2} sx={{ overflowWrap: 'anywhere' }} onClick={openTx}>
           {txId}
-          <IconButton size="small">
-            <OpenInNew />
-          </IconButton>
+          {hasExplorer(wallet.networkType) ? (
+            <IconButton size="small">
+              <OpenInNew />
+            </IconButton>
+          ) : undefined}
         </Typography>
       </div>
       {tokensCount > 0 && (

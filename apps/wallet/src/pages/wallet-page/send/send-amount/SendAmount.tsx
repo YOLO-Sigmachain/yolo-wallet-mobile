@@ -1,7 +1,7 @@
 import { useContext, useEffect, useState } from 'react';
 
 import { StateWallet } from '@minotaur-ergo/types';
-import { createEmptyArray } from '@minotaur-ergo/utils';
+import { createEmptyArray, TICKER } from '@minotaur-ergo/utils';
 import AddIcon from '@mui/icons-material/Add';
 import {
   Box,
@@ -89,7 +89,7 @@ const SendAmount = (props: SendAmountPropsType) => {
         </Select>
         <FormHelperText sx={{ fontSize: '1rem' }}>
           <ErgAmountDisplay amount={generatorContext.total} />
-          &nbsp;Erg available
+          &nbsp;{TICKER} available
         </FormHelperText>
       </FormControl>
 

@@ -3,6 +3,7 @@ import React, { useMemo } from 'react';
 import { ErgoBox } from '@minotaur-ergo/ergo-lib';
 import * as wasm from '@minotaur-ergo/ergo-lib';
 import { StateWallet, TxStatus } from '@minotaur-ergo/types';
+import { TICKER } from '@minotaur-ergo/utils';
 import { Avatar, Box, Typography } from '@mui/material';
 
 import ErgAmountDisplay from '@/components/amounts-display/ErgAmount';
@@ -58,7 +59,7 @@ const TxSignValuesContent = (props: WalletSignNormalPropsType) => {
               forceDisplay={true}
             />
             <Typography component="span" ml={1} color="text.secondary">
-              ERG
+              {TICKER}
             </Typography>
           </Typography>
           <Box display="flex" justifyContent="center" mb={2}>

@@ -1,7 +1,10 @@
 const ENCODING = 'base64';
 
-const MAIN_NET_LABEL = 'Main Net';
-const TEST_NET_LABEL = 'Test Net';
+// Network labels are stored with every wallet and inside wallet exports.
+// They differ from upstream Minotaur ('Main Net' / 'Test Net') on purpose,
+// so an Ergo wallet export is not taken for a YOLO wallet.
+const MAIN_NET_LABEL = 'YOLO Mainnet';
+const TEST_NET_LABEL = 'YOLO Testnet';
 
 const WALLET_FAVORITE_FLAG = 'favorite';
 const WALLET_ARCHIVE_FLAG = 'archive';

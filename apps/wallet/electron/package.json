@@ -1,14 +1,15 @@
 {
-  "name": "minotaur",
+  "name": "yolo-wallet",
+  "productName": "YOLO Wallet",
   "version": "1.0.0",
-  "description": "A multiplatform wallet for ergo.",
+  "description": "A multiplatform wallet for YOLO.",
   "author": {
     "name": "minotaur-ergo",
     "email": "minotaur-ergo@protonmail.com"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/minotaur-ergo/minotaur"
+    "url": "https://yolo-wallet-repository-not-set.invalid/PLACEHOLDER-set-the-YOLO-wallet-repository-url"
   },
   "license": "MIT",
   "main": "build/src/index.js",
@@ -18,9 +19,9 @@
     "build": "tsc && electron-rebuild",
     "electron:start-live": "node ./live-runner.js",
     "electron:start": "npm run build && electron --inspect=5858 ./",
-    "electron:pack": "npm run build && electron-builder build --dir -c ./electron-builder.config.json",
-    "electron:make": "npm run build && electron-builder build -c ./electron-builder.config.json -p never",
-    "electron:publish": "npm run build && electron-builder build -c ./electron-builder.config.json -p always"
+    "electron:pack": "node ../../../cli/check-release-marker.js ./app && npm run build && electron-builder build --dir -c ./electron-builder.config.json",
+    "electron:make": "node ../../../cli/check-release-marker.js ./app && npm run build && electron-builder build -c ./electron-builder.config.json -p never",
+    "electron:publish": "node ../../../cli/check-release-marker.js ./app && npm run build && electron-builder build -c ./electron-builder.config.json -p always"
   },
   "dependencies": {
     "@capacitor-community/sqlite": "^7.0.3",

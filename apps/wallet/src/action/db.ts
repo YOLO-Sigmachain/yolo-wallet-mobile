@@ -2,6 +2,7 @@ import {
   BoxInfo,
   ConfigType,
   DEFAULT_ADDRESS_PREFIX,
+  MAIN_NET_LABEL,
   MultiSigDataHint,
   MultiSigHintType,
   SpendDetail,
@@ -711,7 +712,7 @@ class BoxDbAction {
       relations: ['address', 'address.wallet'],
       where: {
         address: {
-          network_type: 'Main Net',
+          network_type: MAIN_NET_LABEL,
         },
       },
       order: {

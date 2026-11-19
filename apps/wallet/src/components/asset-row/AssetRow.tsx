@@ -1,4 +1,5 @@
 import { MAIN_NET_LABEL } from '@minotaur-ergo/types';
+import { PRICE_FEEDS_ENABLED } from '@minotaur-ergo/utils';
 import { Avatar, Box, Typography } from '@mui/material';
 
 import TokenAmountDisplay from '@/components/amounts-display/TokenAmountDisplay';
@@ -40,7 +41,9 @@ const AssetRow = (props: AssetRowPropsType) => {
               amount={BigInt(props.amount)}
               decimal={details.decimal}
               tokenId={props.id}
-              showMonetaryValue={props.networkType === MAIN_NET_LABEL}
+              showMonetaryValue={
+                PRICE_FEEDS_ENABLED && props.networkType === MAIN_NET_LABEL
+              }
             />
           </Typography>
         ) : undefined}

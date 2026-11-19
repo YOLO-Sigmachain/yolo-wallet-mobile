@@ -6,7 +6,11 @@ import {
   RestoreWalletWithSelection,
   WalletType,
 } from '@minotaur-ergo/types';
-import { deriveAddressFromXPub, getChain } from '@minotaur-ergo/utils';
+import {
+  deriveAddressFromXPub,
+  getChainStrict,
+  isKnownNetwork,
+} from '@minotaur-ergo/utils';
 
 import {
   addWalletAddresses,
@@ -24,7 +28,7 @@ const importNormalWallet = async (wallet: ExportWallet, oldId?: number) => {
     addressesToProcess.set(parts[0], parts.length > 1 ? parts[1] : '');
   });
   const addresses: Array<DerivedWalletAddress> = [];
-  const chain = getChain(wallet.network);
+  const chain = getChainStrict(wallet.network);
   let index = 0;
 
   while (addressesToProcess.size > 0 && index < 100) {
@@ -127,6 +131,13 @@ const importMultiSigWallet = async (wallet: ExportWallet) => {
 };
 
 const importWallet = async (restore: RestoreWalletWithSelection) => {
+  // Upstream Minotaur exports use the Ergo labels 'Main Net' / 'Test Net'.
+  // Refuse them instead of silently treating them as a YOLO network.
+  if (!isKnownNetwork(restore.wallet.network)) {
+    throw new Error(
+      `Wallet network "${restore.wallet.network}" is not a YOLO network`,
+    );
+  }
   if (restore.selected) {
     await new Promise((resolve) => {
       setTimeout(resolve, 500);

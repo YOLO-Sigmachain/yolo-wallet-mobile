@@ -1,7 +1,11 @@
 import React, { useMemo, useState } from 'react';
 
 import { MAIN_NET_LABEL } from '@minotaur-ergo/types';
-import { dottedText, getValueColor } from '@minotaur-ergo/utils';
+import {
+  dottedText,
+  getValueColor,
+  PRICE_FEEDS_ENABLED,
+} from '@minotaur-ergo/utils';
 import {
   AddBoxOutlined,
   LocalFireDepartment,
@@ -145,7 +149,9 @@ const TxAssetDetail = (props: TxAssetDetailPropsType) => {
                 amount={props.amount}
                 decimal={details.decimal}
                 tokenId={props.id}
-                showMonetaryValue={props.networkType === MAIN_NET_LABEL}
+                showMonetaryValue={
+                  PRICE_FEEDS_ENABLED && props.networkType === MAIN_NET_LABEL
+                }
               />
             </Typography>
           </Box>

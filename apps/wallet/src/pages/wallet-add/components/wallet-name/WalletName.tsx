@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 
-import { MAIN_NET_LABEL, TEST_NET_LABEL } from '@minotaur-ergo/types';
+import { YOLO_NETWORKS } from '@minotaur-ergo/utils';
 import {
   Box,
   TextField,
@@ -51,12 +51,15 @@ const WalletName = (props: WalletNamePropsType) => {
         color="primary"
         onChange={handleChange}
       >
-        <ToggleButton value={MAIN_NET_LABEL} aria-label="left aligned">
-          MAIN-NET
-        </ToggleButton>
-        <ToggleButton value={TEST_NET_LABEL} aria-label="left aligned">
-          TEST-NET
-        </ToggleButton>
+        {YOLO_NETWORKS.map((item) => (
+          <ToggleButton
+            key={item.label}
+            value={item.label}
+            aria-label="left aligned"
+          >
+            {item.displayName.toUpperCase()}
+          </ToggleButton>
+        ))}
       </ToggleButtonGroup>
     </Box>
   );

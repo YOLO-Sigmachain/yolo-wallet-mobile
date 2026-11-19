@@ -25,6 +25,7 @@ export const walletInitialState: WalletStateType = {
   balanceHistory: {},
   loadingBalanceHistory: false,
   showBalanceChart: true,
+  unknownNetworkWallets: 0,
 };
 
 const updateWalletBalance = (
@@ -146,6 +147,9 @@ const walletSlice = createSlice({
     setShowBalanceChart(state, action: PayloadAction<boolean>) {
       state.showBalanceChart = action.payload;
     },
+    setUnknownNetworkWallets(state, action: PayloadAction<number>) {
+      state.unknownNetworkWallets = action.payload;
+    },
     invalidateWallets(state) {
       state.walletsValid = false;
       state.addressesValid = false;
@@ -185,6 +189,7 @@ export const {
   setBalanceHistory,
   setLoadingBalanceHistory,
   setShowBalanceChart,
+  setUnknownNetworkWallets,
   addUpdatedWallets,
   clearUpdatedWallets,
   forceRefresh,

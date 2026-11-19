@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { DAppPropsType } from '@minotaur-ergo/types';
-import { boxesToArrayBox } from '@minotaur-ergo/utils';
+import { BLOCKS_PER_YEAR, boxesToArrayBox } from '@minotaur-ergo/utils';
 
 const useAddressBoxes = (
   addresses: Array<string>,
@@ -39,7 +39,8 @@ const useAddressBoxes = (
           network.getHeight().then((height) => {
             setHeight(height);
             const diff = height - lowestHeight;
-            const years = diff / 365 / 720;
+            // Ergo used 720 blocks per day. YOLO: 2,880.
+            const years = diff / BLOCKS_PER_YEAR;
             setOldestAge(years);
             setLoadState({ address: addressIndex, loading: false });
           });

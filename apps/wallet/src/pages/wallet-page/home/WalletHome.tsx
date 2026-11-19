@@ -1,5 +1,6 @@
 import { StateWallet, WalletType } from '@minotaur-ergo/types';
 
+import NodeUrlWarning from '@/components/node-url-warning/NodeUrlWarning';
 import { useSignerWallet } from '@/hooks/multi-sig/useSignerWallet';
 import HomeFrame from '@/layouts/HomeFrame';
 
@@ -15,6 +16,7 @@ const WalletHome = (props: WalletHomePropsType) => {
   const signer = useSignerWallet(props.wallet);
   return (
     <HomeFrame title={props.wallet.name} id={props.wallet.id}>
+      <NodeUrlWarning networkType={props.wallet.networkType} />
       <WalletCard wallet={props.wallet} />
       {props.wallet.type === WalletType.MultiSig &&
       signer &&

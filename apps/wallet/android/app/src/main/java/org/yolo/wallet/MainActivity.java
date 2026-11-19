@@ -1,4 +1,4 @@
-package io.github.minotaur_ergo.minotaur;
+package org.yolo.wallet;
 
 import com.getcapacitor.BridgeActivity;
 

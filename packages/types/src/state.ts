@@ -117,6 +117,9 @@ export interface WalletStateType {
   balanceHistory: Record<number, number[]>;
   loadingBalanceHistory: boolean;
   showBalanceChart: boolean;
+  // Stored wallets whose network label is not a YOLO network. They are kept
+  // in the database but left out of `wallets`.
+  unknownNetworkWallets: number;
 }
 
 export const BackendUrlGenerator = (network: string, backend: string) => {

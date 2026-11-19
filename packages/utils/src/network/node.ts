@@ -10,19 +10,38 @@ import JSONBigInt from 'json-bigint';
 
 import { JsonBI } from '../json';
 import { BaseNetwork } from './baseNetwork';
+import { REORG_DEPTH } from './config';
 import { processTransactionInput, processTransactionOutput } from './process';
 
 class ErgoNodeNetwork extends BaseNetwork {
   private readonly client;
   private static MAX_ALLOWED_TX_PER_PAGE = 100;
+  readonly nodeUrl: string;
 
   constructor(url: string) {
     super();
+    this.nodeUrl = url;
     this.client = ergoNodeClientFactory(url);
   }
 
+  // Header ids at a height (/blocks/at/{height}), best chain first.
+  getHeaderIdsAt = async (height: number): Promise<Array<string>> => {
+    return this.client.getFullBlockAt(height);
+  };
+
   getHeight = async (): Promise<number> => {
     return this.client.getNodeInfo().then((res) => res.fullHeight ?? 0);
+  };
+
+  // Height up to which the node's extra index (the source of address
+  // history) has processed blocks. It can lag behind the chain, so it is
+  // the height a sync may claim to have covered, never the full height.
+  private getIndexedHeight = async (): Promise<number> => {
+    const res = await this.client.getIndexedHeight();
+    if (res.indexedHeight === undefined || res.fullHeight === undefined) {
+      throw new Error('node returned no indexed height');
+    }
+    return Math.min(res.indexedHeight, res.fullHeight);
   };
 
   getAddressTransactionCount = async (address: string): Promise<number> => {
@@ -90,13 +109,27 @@ class ErgoNodeNetwork extends BaseNetwork {
     spendBox: (boxId: string, details: SpendDetail) => Promise<unknown>,
   ): Promise<boolean> => {
     try {
-      const height = await this.getHeight();
+      // Read before paging starts. If it cannot be read, run a full sync
+      // and leave the saved height unchanged.
+      let height: number | undefined;
+      try {
+        height = await this.getIndexedHeight();
+      } catch (e) {
+        console.error(e);
+      }
       const proceedToHeight = async () => {
-        await updateAddressHeight(height);
+        if (height !== undefined) await updateAddressHeight(height);
       };
-      if (addressHeight >= height) {
+      if (height !== undefined && addressHeight >= height) {
         return true;
       }
+      // The node's /blockchain/transaction/byAddress returns an address's
+      // transactions newest first (it has no sort parameter). A first sync
+      // (no saved height) reads every page. Later syncs stop at the first
+      // page whose transactions are all below savedHeight - REORG_DEPTH:
+      // that page and everything after it was handled by an earlier sync.
+      const firstSync = height === undefined || addressHeight <= 0;
+      const stopBelowHeight = addressHeight - REORG_DEPTH;
       // fetch transactions from node
       let chunk = null;
       let offset = 0;
@@ -107,6 +140,14 @@ class ErgoNodeNetwork extends BaseNetwork {
           offset,
         );
         offset += ErgoNodeNetwork.MAX_ALLOWED_TX_PER_PAGE;
+        const items = chunk.items ?? [];
+        if (
+          !firstSync &&
+          items.length > 0 &&
+          items.every((tx) => tx.inclusionHeight < stopBelowHeight)
+        ) {
+          break;
+        }
         // add output boxes
         for (const tx of chunk.items ?? []) {
           await processTransactionOutput(tx, address, insertOrUpdateBox);

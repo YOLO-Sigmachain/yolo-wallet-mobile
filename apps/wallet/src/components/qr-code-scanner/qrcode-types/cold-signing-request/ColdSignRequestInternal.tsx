@@ -1,13 +1,14 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
-import * as wasm from '@minotaur-ergo/ergo-lib';
-import { ColdSigningRequestData, GlobalStateType } from '@minotaur-ergo/types';
-import { getChain } from '@minotaur-ergo/utils';
+import {
+  ColdSigningRequestData,
+  GlobalStateType,
+  MAIN_NET_LABEL,
+} from '@minotaur-ergo/types';
 import { Inventory2Outlined } from '@mui/icons-material';
-import { Button, IconButton } from '@mui/material';
+import { Alert, Button, IconButton } from '@mui/material';
 
-import { deserialize } from '@/action/box';
 import BackButton from '@/components/back-button/BackButton';
 import LoadingPage from '@/components/loading-page/LoadingPage';
 import SignButtonLabel from '@/components/sign-button-label/SignButtonLabel';
@@ -19,6 +20,11 @@ import CenterMessage from '@/components/state-message/CenterMessage';
 import SvgIcon from '@/icons/SvgIcon';
 import AppFrame from '@/layouts/AppFrame';
 import SignTx from '@/pages/wallet-page/send/sign-tx/SignTx';
+
+import {
+  checkColdSignRequest,
+  COLD_SIGN_CHAIN_WARNING,
+} from './coldSignWallet';
 
 interface ColdSigningRequestPropsType {
   scanned: string;
@@ -35,65 +41,63 @@ const ColdSigningRequestInternal = (props: ColdSigningRequestPropsType) => {
   const txSignContext = useContext(TxSignContext);
   const context = useContext(TxDataContext);
   const wallets = useSelector((state: GlobalStateType) => state.wallet.wallets);
+  const networkConfig = useSelector(
+    (state: GlobalStateType) => state.config.network,
+  );
+  const [nodeChecked, setNodeChecked] = useState(false);
   useEffect(() => {
     if (props.scanned !== loaded && !loading) {
-      try {
-        setLoading(true);
-        setError('');
-        const data = JSON.parse(props.scanned) as ColdSigningRequestData;
-        const reduced = wasm.ReducedTransaction.sigma_parse_bytes(
-          Buffer.from(data.reducedTx, 'base64'),
-        );
-        const boxes = data.inputs.map(deserialize);
-        if (data.sender) {
-          const filtered = wallets.filter(
-            (item) =>
-              item.addresses.filter(
-                (address) => address.address === data.sender,
-              ).length > 0,
-          );
-          if (filtered.length >= 1) {
-            walletContext.setWallet(filtered[0]);
+      setLoading(true);
+      setError('');
+      const scanned = props.scanned;
+      // Refuse a request without a YOLO sender address of one of the
+      // wallets. Upstream also matched input addresses when the sender was
+      // missing; an Ergo box re-encoded with the YOLO prefix would match.
+      // The boxes must match the inputs and belong to the wallet, and when
+      // the device is online with a node set, the inputs are checked on it.
+      Promise.resolve()
+        .then(() =>
+          checkColdSignRequest(
+            JSON.parse(scanned) as ColdSigningRequestData,
+            wallets,
+            navigator.onLine,
+            (networkType) =>
+              networkType === MAIN_NET_LABEL
+                ? networkConfig.mainnet.node
+                : networkConfig.testnet.node,
+          ),
+        )
+        .then((found) => {
+          if (found.wallet && found.reduced) {
+            walletContext.setWallet(found.wallet);
+            txSignContext.setReducedTx(found.reduced);
+            txSignContext.setTx(found.reduced.unsigned_tx(), found.boxes);
+            setNodeChecked(found.nodeChecked);
+            setHasError(false);
           } else {
-            setError('Transaction does not belong to any of your wallets');
+            setError(found.error);
+            setHasError(true);
           }
-        } else {
-          const inputAddresses = boxes.map((item) =>
-            wasm.Address.recreate_from_ergo_tree(item.ergo_tree()),
-          );
-          const filtered = wallets.filter((wallet) => {
-            const chain = getChain(wallet.networkType);
-            const prefix = chain.prefix;
-            const inputAddressStr = inputAddresses.map((item) =>
-              item.to_base58(prefix),
-            );
-            return (
-              wallet.addresses
-                .map((address) => address.address)
-                .filter((address) => inputAddressStr.includes(address)).length >
-              0
-            );
-          });
-          if (filtered.length === 1) {
-            walletContext.setWallet(filtered[0]);
-          } else {
-            setError(
-              'Can Not Determine Which Wallet Can Sign This Transaction. Please Fill Sender Field in Request',
-            );
-          }
-        }
-        txSignContext.setReducedTx(reduced);
-        txSignContext.setTx(reduced.unsigned_tx(), boxes);
-        setHasError(false);
-      } catch (exp) {
-        console.error(exp);
-        setError('Invalid Data Scanned');
-        setHasError(true);
-      }
-      setLoaded(props.scanned);
-      setLoading(false);
+        })
+        .catch((exp) => {
+          console.error(exp);
+          setError('Invalid Data Scanned');
+          setHasError(true);
+        })
+        .finally(() => {
+          setLoaded(scanned);
+          setLoading(false);
+        });
     }
-  }, [props.scanned, loaded, loading, txSignContext, wallets, walletContext]);
+  }, [
+    props.scanned,
+    loaded,
+    loading,
+    txSignContext,
+    wallets,
+    walletContext,
+    networkConfig,
+  ]);
   if (loading || walletContext.wallet === undefined) {
     return <LoadingPage />;
   }
@@ -133,6 +137,11 @@ const ColdSigningRequestInternal = (props: ColdSigningRequestPropsType) => {
         />
       ) : (
         <React.Fragment>
+          {nodeChecked ? null : (
+            <Alert severity="warning" sx={{ mb: 2 }}>
+              {COLD_SIGN_CHAIN_WARNING}
+            </Alert>
+          )}
           <SignTx
             wallet={walletContext.wallet}
             setHasError={setHasError}

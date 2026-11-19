@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import * as wasm from '@minotaur-ergo/ergo-lib';
 import { DAppPropsType } from '@minotaur-ergo/types';
-import { createEmptyArrayWithIndex } from '@minotaur-ergo/utils';
+import { createEmptyArrayWithIndex, TICKER } from '@minotaur-ergo/utils';
 import { Button, Stack } from '@mui/material';
 
 import TextField from '@/components/text-field/TextField';
@@ -96,7 +96,10 @@ const IssueToken = (props: DAppPropsType) => {
       ).build();
       await props.signAndSendTx({ tx, boxes });
     } else {
-      props.showNotification('Insufficient Ergs to issue new token', 'error');
+      props.showNotification(
+        `Insufficient ${TICKER} to issue new token`,
+        'error',
+      );
     }
   };
   useEffect(() => {

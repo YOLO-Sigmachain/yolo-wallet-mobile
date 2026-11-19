@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { MAIN_NET_LABEL } from '@minotaur-ergo/types';
+import { PRICE_FEEDS_ENABLED } from '@minotaur-ergo/utils';
 import CloseIcon from '@mui/icons-material/Close';
 import { Avatar, Box, IconButton, Stack, Typography } from '@mui/material';
 
@@ -65,7 +66,9 @@ const AssetItemDetail = (props: AssetItemDetailPropsType) => {
             }
           />
         ) : null}
-        {props.network_type === MAIN_NET_LABEL && props.balance ? (
+        {PRICE_FEEDS_ENABLED &&
+        props.network_type === MAIN_NET_LABEL &&
+        props.balance ? (
           <DisplayProperty
             label="Value"
             value={

@@ -5,7 +5,12 @@ import {
   MultiSigHintType,
   StateWallet,
 } from '@minotaur-ergo/types';
-import { dottedText, getChain } from '@minotaur-ergo/utils';
+import {
+  dottedText,
+  getChainStrict,
+  verifyNodeIdentity,
+  withTimeout,
+} from '@minotaur-ergo/utils';
 
 import { MultiSigDataHintImpl } from '@/action/multi-sig/codec';
 import {
@@ -26,6 +31,8 @@ interface VerificationResponse {
   valid: boolean;
   message: string;
   txId?: string;
+  // set by verifyInputsOnNode when the node could not be asked
+  nodeUnreachable?: boolean;
 }
 
 /**
@@ -165,6 +172,90 @@ const verifyTxInputs = (
   return { valid: true, message: '' };
 };
 
+const NODE_UNREACHABLE_MESSAGE =
+  'Could not check the transaction inputs on the YOLO node.\nCheck the node connection in Network Settings and try again.';
+
+const isNotFound = (error: unknown) =>
+  (error as { response?: { status?: number } } | undefined)?.response
+    ?.status === 404;
+
+const nodeUnreachable = (): VerificationResponse => ({
+  valid: false,
+  message: NODE_UNREACHABLE_MESSAGE,
+  nodeUnreachable: true,
+});
+
+/**
+ * Verifies that every input of the transaction is an unspent box on the
+ * network's YOLO node and is byte-identical to the box supplied with the
+ * request.
+ *
+ * YOLO and Ergo use the same keys and transaction format, so a request built
+ * from Ergo boxes would otherwise be signed and the signature would spend the
+ * Ergo funds. The node is first checked to be a YOLO node (see
+ * verifyNodeIdentity). Every node request has a 10 s timeout. If the node
+ * cannot be reached the result is invalid with nodeUnreachable set.
+ *
+ * @param inputs
+ * @param boxes - Array of ErgoBoxes supplied with the request
+ * @param networkType - The network label of the wallet
+ * @returns A verification response indicating if all inputs exist on the node
+ */
+const verifyInputsOnNode = async (
+  inputs: wasm.UnsignedInputs,
+  boxes: Array<wasm.ErgoBox>,
+  networkType: string,
+): Promise<VerificationResponse> => {
+  let network;
+  try {
+    network = getChainStrict(networkType).getNetwork();
+  } catch {
+    return nodeUnreachable();
+  }
+  const identity = await verifyNodeIdentity(networkType);
+  if (!identity.valid) {
+    return identity.unreachable
+      ? nodeUnreachable()
+      : { valid: false, message: identity.message };
+  }
+  const supplied = new Map<string, wasm.ErgoBox>();
+  boxes.forEach((box) => supplied.set(box.box_id().to_str(), box));
+  for (let index = 0; index < inputs.len(); index++) {
+    const boxId = inputs.get(index).box_id().to_str();
+    const box = supplied.get(boxId);
+    if (box === undefined) {
+      return { valid: false, message: 'Transaction inputs are invalid' };
+    }
+    let nodeBox: wasm.ErgoBox | undefined;
+    try {
+      nodeBox = await withTimeout(network.getBoxById(boxId));
+    } catch (error) {
+      if (!isNotFound(error)) {
+        return nodeUnreachable();
+      }
+      nodeBox = undefined;
+    }
+    if (nodeBox === undefined) {
+      return {
+        valid: false,
+        message: `Input ${dottedText(boxId, 10)} is not an unspent box on the YOLO node.\nThis transaction can not be signed.`,
+      };
+    }
+    if (
+      Buffer.compare(
+        Buffer.from(nodeBox.sigma_serialize_bytes()),
+        Buffer.from(box.sigma_serialize_bytes()),
+      ) !== 0
+    ) {
+      return {
+        valid: false,
+        message: `Input ${dottedText(boxId, 10)} does not match the box on the YOLO node.\nThis transaction can not be signed.`,
+      };
+    }
+  }
+  return { valid: true, message: '' };
+};
+
 /**
  * Verifies that the transaction is not already being signed without the user's commitment.
  *
@@ -243,6 +334,8 @@ const verifyNewTx = async (
   if (!notSigning.valid) return notSigning;
   const txInputsValid = verifyTxInputs(inputs, boxes);
   if (!txInputsValid.valid) return txInputsValid;
+  const onNode = await verifyInputsOnNode(inputs, boxes, wallet.networkType);
+  if (!onNode.valid) return onNode;
 
   // Verify transaction is not already being signed
 
@@ -294,6 +387,8 @@ const verifyExistingTx = async (
   const inputs = unsigned.inputs();
   const verifyInputs = verifyTxInputs(inputs, boxes);
   if (!verifyInputs.valid) return verifyInputs;
+  const onNode = await verifyInputsOnNode(inputs, boxes, wallet.networkType);
+  if (!onNode.valid) return onNode;
 
   // Verify transaction addresses
   const verifyAddress = verifyTxAddresses(inputs, sharedHints, boxes, wallet);
@@ -481,7 +576,7 @@ const notAvailableAddresses = (
   inputs: wasm.UnsignedInputs,
   boxes: Array<wasm.ErgoBox>,
 ) => {
-  const prefix = getChain(wallet.networkType).prefix;
+  const prefix = getChainStrict(wallet.networkType).prefix;
   const boxAddresses = getValidInputBoxes(inputs, boxes)
     .filter((_item, index) => commitments[index].some((item) => item !== ''))
     .map((item) =>
@@ -496,6 +591,7 @@ const notAvailableAddresses = (
 export {
   verifyAndSaveData,
   verifyExistingTx,
+  verifyInputsOnNode,
   verifyNewTx,
   verifyHintsProof,
   notAvailableAddresses,

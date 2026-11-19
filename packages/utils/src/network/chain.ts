@@ -4,9 +4,14 @@ import {
   NetworkSettingType,
 } from '@minotaur-ergo/types';
 
+import { EXPLORER_BACKEND_ENABLED } from './config';
 import { MainnetChain } from './mainnet';
 import { TestnetChain } from './testnet';
 
+// YOLO testnet (prefix 16) and YOLO mainnet (prefix 32). Ergo networks are
+// not offered. Testnet stays first: getChain falls back to it for an
+// unknown label. Signing, address derivation and send paths use
+// getChainStrict, which throws instead.
 const availableNetworks: Array<ChainTypeInterface> = [
   new TestnetChain(),
   new MainnetChain(),
@@ -21,10 +26,20 @@ const getChain = (networkType: string) => {
   return availableNetworks[0];
 };
 
-const setUrl = (networkLabel: string, config: NetworkSettingType) => {
-  const url =
-    config.backend === NETWORK_BACKEND.NODE ? config.node : config.explorer;
-  getChain(networkLabel).setUrl(url, config.backend);
+const getChainStrict = (networkType: string) => {
+  const found = availableNetworks.find((item) => item.label === networkType);
+  if (!found) throw new Error(`Unknown network: ${networkType}`);
+  return found;
 };
 
-export { availableNetworks, getChain, setUrl };
+const setUrl = (networkLabel: string, config: NetworkSettingType) => {
+  const useExplorer =
+    EXPLORER_BACKEND_ENABLED && config.backend === NETWORK_BACKEND.EXPLORER;
+  const url = useExplorer ? config.explorer : config.node;
+  getChain(networkLabel).setUrl(
+    url,
+    useExplorer ? NETWORK_BACKEND.EXPLORER : NETWORK_BACKEND.NODE,
+  );
+};
+
+export { availableNetworks, getChain, getChainStrict, setUrl };

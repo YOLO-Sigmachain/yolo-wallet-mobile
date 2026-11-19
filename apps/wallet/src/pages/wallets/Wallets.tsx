@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
 import { ConfigType, GlobalStateType, StateWallet } from '@minotaur-ergo/types';
+import { PRICE_FEEDS_ENABLED } from '@minotaur-ergo/utils';
 import { Add } from '@mui/icons-material';
 import { FormControlLabel, IconButton, Stack, Switch } from '@mui/material';
 
@@ -11,6 +12,7 @@ import BackButtonRouter from '@/components/back-button/BackButtonRouter';
 import Heading from '@/components/heading/Heading';
 import SubHeading from '@/components/heading/SubHeading';
 import HomeAction from '@/components/home-action/HomeAction';
+import UnknownNetworkWarning from '@/components/unknown-network-warning/UnknownNetworkWarning';
 import AppFrame from '@/layouts/AppFrame';
 import { getRoute, RouteMap } from '@/router/routerMap';
 import store from '@/store';
@@ -82,7 +84,8 @@ const Wallets = () => {
         </React.Fragment>
       }
     >
-      <TotalBalanceCard />
+      <UnknownNetworkWarning />
+      {PRICE_FEEDS_ENABLED ? <TotalBalanceCard /> : undefined}
       <Heading
         title="Wallets List"
         customActions={

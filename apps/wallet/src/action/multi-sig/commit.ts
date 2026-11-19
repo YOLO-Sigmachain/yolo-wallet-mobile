@@ -7,6 +7,7 @@ import {
 } from '@minotaur-ergo/types';
 
 import { updateMultiSigRow } from '@/action/multi-sig/store';
+import { verifyInputsOnNode } from '@/action/multi-sig/verify';
 import { getProver } from '@/action/wallet';
 
 /**
@@ -22,6 +23,8 @@ import { getProver } from '@/action/wallet';
  * @param signer - The wallet that will sign the transaction
  * @param password - The password to unlock the signer's private keys
  * @param hints - The existing multi-signature data hints to update
+ * @param boxes - The input boxes of the transaction, checked on the node
+ * before a commitment is made
  * @returns A promise resolving to a CommitResult containing the updated hints and status information
  */
 export const commit = async (
@@ -31,7 +34,14 @@ export const commit = async (
   signer: StateWallet,
   password: string,
   hints: MultiSigData,
+  boxes: Array<wasm.ErgoBox>,
 ): Promise<CommitResult> => {
+  const onNode = await verifyInputsOnNode(
+    tx.unsigned_tx().inputs(),
+    boxes,
+    wallet.networkType,
+  );
+  if (!onNode.valid) throw Error(onNode.message);
   const data = hints.map((row) => row.map((item) => item.clone()));
   const prover = await getProver(signer, password, wallet.addresses);
   const commitment = prover

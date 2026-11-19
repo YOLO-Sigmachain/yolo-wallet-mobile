@@ -1,4 +1,5 @@
 import { ChainTypeInterface, StateAddress } from '@minotaur-ergo/types';
+import { TICKER } from '@minotaur-ergo/utils';
 import { Star } from '@mui/icons-material';
 import { Box, Card, CardActionArea, Typography } from '@mui/material';
 
@@ -22,7 +23,7 @@ const AddressItemDisplay = (props: AddressItemDisplayPropsType) => {
           <Box sx={{ textAlign: 'right', ml: 2 }}>
             <Typography>
               <ErgAmountDisplay amount={BigInt(props.address.balance)} />{' '}
-              <small>ERG</small>
+              <small>{TICKER}</small>
             </Typography>
           </Box>
         </Box>

@@ -4,7 +4,7 @@ const Description = () => {
   return (
     <Box sx={{ p: 3, textAlign: 'justify' }}>
       <Typography variant="body1" paragraph sx={{ mt: 3, mb: 3 }}>
-        Import multiple wallets from another Minotaur wallet instance. You can
+        Import multiple wallets from another YOLO Wallet instance. You can
         restore Normal, ReadOnly, and MultiSig wallets by scanning a QR code or
         pasting the exported wallet data.
       </Typography>

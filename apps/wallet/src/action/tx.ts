@@ -5,7 +5,14 @@ import {
   TokenBalanceBigInt,
   TotalSpent,
 } from '@minotaur-ergo/types';
-import { getBoxTokens, getChain } from '@minotaur-ergo/utils';
+import {
+  assertNodeIdentity,
+  getBoxTokens,
+  getChain,
+  getChainStrict,
+  isPlaceholderUrl,
+  isValidAddress,
+} from '@minotaur-ergo/utils';
 
 import openInBrowser from '@/utils/browser';
 import { boxesToJsonMap, createAddressResolver, txToJson } from '@/utils/eip12';
@@ -81,8 +88,16 @@ const selectBoxes = async (
   };
 };
 
-const generateCandidates = (height: number, receivers: Array<ReceiverType>) =>
+const generateCandidates = (
+  height: number,
+  receivers: Array<ReceiverType>,
+  prefix: wasm.NetworkPrefix,
+) =>
   receivers.map((receiver) => {
+    // An Ergo address ("9...") is not a YOLO address; never pay to it.
+    if (!isValidAddress(receiver.address, prefix)) {
+      throw Error(`Invalid receiver address: ${receiver.address}`);
+    }
     const builder = new wasm.ErgoBoxCandidateBuilder(
       wasm.BoxValue.from_i64(wasm.I64.from_str(receiver.amount.toString())),
       wasm.Contract.pay_to_address(wasm.Address.from_base58(receiver.address)),
@@ -166,9 +181,10 @@ const generateTx = async (
     throw Error('Not enough erg or tokens: ' + boxes.covering.join(', '));
   }
   const selectedBoxes = boxes.boxes;
-  const network = getChain(wallet.networkType).getNetwork();
+  const chain = getChainStrict(wallet.networkType);
+  const network = chain.getNetwork();
   const height = await network.getHeight();
-  const candidates = generateCandidates(height, receivers);
+  const candidates = generateCandidates(height, receivers, chain.prefix);
   const selectedAddresses = wallet.addresses
     .filter((item) => addresses.includes(item.id))
     .sort((a, b) => {
@@ -207,7 +223,7 @@ const getReduced = async (
   boxes: Array<wasm.ErgoBox>,
   dataBoxes: Array<wasm.ErgoBox> = [],
 ) => {
-  const context = await getChain(networkType).getNetwork().getContext();
+  const context = await getChainStrict(networkType).getNetwork().getContext();
   const inputBoxes = wasm.ErgoBoxes.empty();
   const dataInputBoxes = wasm.ErgoBoxes.empty();
   boxes.forEach((box) => inputBoxes.add(box));
@@ -276,11 +292,26 @@ const signNormalWalletTx = async (
   boxes.forEach((box) => inputBoxes.add(box));
   const dataInputBoxes = wasm.ErgoBoxes.empty();
   dataBoxes.forEach((box) => dataInputBoxes.add(box));
-  const context = await getChain(wallet.networkType).getNetwork().getContext();
+  const context = await getChainStrict(wallet.networkType)
+    .getNetwork()
+    .getContext();
   return prover.sign_transaction(context, tx, inputBoxes, dataInputBoxes);
 };
 
+// Sends a signed transaction to the network's node. Refuses (throws a
+// NodeIdentityError) when the node is not a YOLO node.
+const sendSignedTx = async (networkType: string, signed: wasm.Transaction) => {
+  await assertNodeIdentity(networkType);
+  return getChainStrict(networkType).getNetwork().sendTx(signed);
+};
+
+// The explorer base URL is a chain config value. It is a placeholder until a
+// YOLO explorer exists; then no link is opened.
+const hasExplorer = (networkType: string) =>
+  !isPlaceholderUrl(getChain(networkType).getExplorerFront());
+
 const openTxInBrowser = (networkType: string, txId: string) => {
+  if (!hasExplorer(networkType)) return;
   const explorerFront = getChain(networkType).getExplorerFront();
   openInBrowser(`${explorerFront}/en/transactions/${txId}`);
 };
@@ -303,11 +334,14 @@ const getValidInputBoxes = (
 export {
   newEmptyReceiver,
   extractErgAndTokenSpent,
+  generateCandidates,
   generateTx,
   getBoxTokens,
   signNormalWalletTx,
   signNormalWalletReducedTx,
+  sendSignedTx,
   openTxInBrowser,
+  hasExplorer,
   getReduced,
   getValidInputBoxes,
   selectBoxes,

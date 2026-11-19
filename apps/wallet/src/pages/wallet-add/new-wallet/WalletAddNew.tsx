@@ -1,7 +1,8 @@
 import React, { useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { MAIN_NET_LABEL, WalletType } from '@minotaur-ergo/types';
+import { WalletType } from '@minotaur-ergo/types';
+import { DEFAULT_NETWORK_LABEL } from '@minotaur-ergo/utils';
 import { Button, CircularProgress, Grid } from '@mui/material';
 import * as bip39 from 'bip39';
 
@@ -31,7 +32,7 @@ const WalletAddNew = () => {
   const [creating, setCreating] = useState(false);
   const [values, setValues] = useState({
     name: '',
-    network: MAIN_NET_LABEL,
+    network: DEFAULT_NETWORK_LABEL,
     mnemonic: bip39.generateMnemonic(160),
     mnemonicPassphrase: '',
     password: '',

@@ -13,14 +13,23 @@ import { setMultiSigLoadedTime } from '@/store/reducer/config';
 import { deserialize, serialize } from '../box';
 import { MultiSigDbAction, MultiStoreDbAction } from '../db';
 import { extractErgAndTokenSpent } from '../tx';
+import { verifyInputsOnNode } from './verify';
 
 const encoding = 'base64';
 
+// Every input must be an unspent box on the wallet's YOLO node, identical to
+// the stored box, before a multi-sig row is stored. Throws if not.
 const multiSigStoreNewTx = async (
   tx: wasm.ReducedTransaction,
   boxes: Array<wasm.ErgoBox>,
   wallet: StateWallet,
 ) => {
+  const onNode = await verifyInputsOnNode(
+    tx.unsigned_tx().inputs(),
+    boxes,
+    wallet.networkType,
+  );
+  if (!onNode.valid) throw Error(onNode.message);
   const serialized = Buffer.from(tx.sigma_serialize_bytes()).toString(encoding);
   const row = await MultiStoreDbAction.getInstance().insertMultiSigRow(
     wallet.id,

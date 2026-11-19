@@ -68,7 +68,7 @@ const ErgoPayInternal = (props: QrCodeScannedComponentPropsType) => {
   }, [wallets, wallet]);
   return (
     <AppFrame
-      title="Ergo pay"
+      title="Pay request"
       navigation={<BackButton onClick={props.close} />}
       toolbar={
         failed ? (

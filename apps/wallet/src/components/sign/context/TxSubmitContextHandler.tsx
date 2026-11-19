@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 
 import * as wasm from '@minotaur-ergo/ergo-lib';
 import { StateWallet } from '@minotaur-ergo/types';
-import { getChain } from '@minotaur-ergo/utils';
+import { BLOCK_TIME_SECONDS, NodeIdentityError } from '@minotaur-ergo/utils';
+
+import { sendSignedTx } from '@/action/tx';
 
 import SuccessSend from '../success-send/SuccessSend';
 import { StatusEnum } from './TxSignContext';
@@ -27,15 +29,19 @@ const TxSubmitContextHandler = (props: TxSubmitContextHandlerPropsType) => {
 
   const submitTx = (signed: wasm.Transaction) => {
     usedSetStatus(StatusEnum.SENDING);
-    return getChain(props.wallet.networkType)
-      .getNetwork()
-      .sendTx(signed)
+    // getChainStrict throws for an unknown network label; run it inside the
+    // promise so the error is shown instead of escaping. sendSignedTx
+    // refuses a node that is not a YOLO node.
+    return Promise.resolve()
+      .then(() => sendSignedTx(props.wallet.networkType, signed))
       .then(() => {
         usedSetStatus(StatusEnum.SENT);
         setTxId(signed.id().to_str());
       })
       .catch((err) => {
-        if (err.response) {
+        if (err instanceof NodeIdentityError) {
+          setError(err.message);
+        } else if (err.response) {
           setError(err.response.data.reason);
         } else {
           setError('unknown error occurred. check application logs');
@@ -66,7 +72,7 @@ const TxSubmitContextHandler = (props: TxSubmitContextHandlerPropsType) => {
         isSuccess={usedStatus === StatusEnum.SENT}
         msg={
           usedStatus === StatusEnum.SENT
-            ? 'It can take about 2 minutes to mine your transaction. Also syncing your wallet may be slow.'
+            ? `It can take about ${BLOCK_TIME_SECONDS} seconds to mine your transaction. Also syncing your wallet may be slow.`
             : error
         }
         handleClose={close}

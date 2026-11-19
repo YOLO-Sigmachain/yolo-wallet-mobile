@@ -2,6 +2,11 @@ import { useEffect, useState } from 'react';
 
 import { tokens } from '@minotaur-ergo/icons';
 import { AssetDetailType } from '@minotaur-ergo/types';
+import {
+  BUNDLED_TOKEN_METADATA_ENABLED,
+  COIN_DECIMALS,
+  TICKER,
+} from '@minotaur-ergo/utils';
 
 import { AssetDbAction } from '@/action/db';
 import { storeAssetDetails } from '@/action/sync';
@@ -22,7 +27,7 @@ const useAssetDetail = (assetId: string, networkType: string) => {
       if (assetId === '') {
         const logoPath = `/ergo.svg`;
         setDetails({
-          name: 'Erg',
+          name: TICKER,
           logoPath: logoPath,
           logo: (
             <img
@@ -31,7 +36,7 @@ const useAssetDetail = (assetId: string, networkType: string) => {
               style={{ width: '100%', height: '100%' }}
             />
           ),
-          decimal: 9,
+          decimal: COIN_DECIMALS,
           txId: '',
           description: '',
           emissionAmount: 0n,
@@ -40,7 +45,10 @@ const useAssetDetail = (assetId: string, networkType: string) => {
         setLoading(false);
         return;
       }
-      const saved = tokens[assetId];
+      // Bundled metadata lists Ergo token ids only; off for YOLO.
+      const saved = BUNDLED_TOKEN_METADATA_ENABLED
+        ? tokens[assetId]
+        : undefined;
       if (saved) {
         const logoPath = `/icons/${saved.id}.${saved.fileExtension}`;
 

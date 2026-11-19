@@ -22,12 +22,16 @@ export interface QrCodeScannedComponentPropsType {
   close: () => unknown;
 }
 
+// QR payload keys. The YOLO fork uses its own keys (upstream Minotaur uses
+// 'CSR', 'CSTX', 'MSR', 'WEJ') so an Ergo Minotaur and a YOLO wallet cannot
+// scan each other's cold-signing, multi-sig or wallet-export codes. YOLO and
+// Ergo use the same keys, so a cross-scanned request could spend Ergo funds.
 export enum QrCodeTypeEnum {
-  ColdSignRequest = 'CSR',
-  ColdSignTransaction = 'CSTX',
+  ColdSignRequest = 'YCSR',
+  ColdSignTransaction = 'YCSTX',
   ErgoPay = 'ergopay',
-  MultiSigRequest = 'MSR',
-  WalletExportJSON = 'WEJ',
+  MultiSigRequest = 'YMSR',
+  WalletExportJSON = 'YWEJ',
 }
 
 export interface QrCodeType {

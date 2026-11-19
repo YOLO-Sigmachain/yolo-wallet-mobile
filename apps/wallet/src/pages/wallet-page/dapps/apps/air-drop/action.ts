@@ -1,11 +1,8 @@
 import * as wasm from '@minotaur-ergo/ergo-lib';
 import { DAppPropsType, TokenAmount } from '@minotaur-ergo/types';
+import { isValidAddress, TICKER } from '@minotaur-ergo/utils';
 
-import {
-  IMPL_ADDRESS,
-  IMPL_FEE,
-  TX_FEE,
-} from '@/pages/wallet-page/dapps/apps/air-drop/params';
+import { TX_FEE } from '@/pages/wallet-page/dapps/apps/air-drop/params';
 
 export const airdrop = async (
   props: DAppPropsType,
@@ -14,6 +11,13 @@ export const airdrop = async (
   ergAmount: bigint,
 ) => {
   try {
+    // An Ergo address ("9...") is not a YOLO address; never pay to it.
+    const invalid = addresses.filter(
+      (item) => !isValidAddress(item, props.chain.prefix),
+    );
+    if (invalid.length > 0) {
+      throw Error(`Invalid recipient address: ${invalid.join(', ')}`);
+    }
     const address = await props.getDefaultAddress();
     const height = await props.chain.getNetwork().getHeight();
     const airdrops = BigInt(addresses.length);
@@ -22,7 +26,7 @@ export const airdrop = async (
       balance: item[1].amount * airdrops,
     }));
     const coveringBox = await props.getCoveringForErgAndToken(
-      ergAmount * airdrops + TX_FEE + IMPL_FEE,
+      ergAmount * airdrops + TX_FEE,
       selectedTokens,
     );
     if (coveringBox.covered) {
@@ -45,12 +49,6 @@ export const airdrop = async (
         }
         candidates.add(builder.build());
       });
-      const feeBox = new wasm.ErgoBoxCandidateBuilder(
-        wasm.BoxValue.from_i64(wasm.I64.from_str(IMPL_FEE.toString())),
-        wasm.Contract.pay_to_address(wasm.Address.from_base58(IMPL_ADDRESS)),
-        height,
-      );
-      candidates.add(feeBox.build());
       const changeBox = await props.createChangeBox(
         coveringBox.boxes,
         candidates,
@@ -70,7 +68,7 @@ export const airdrop = async (
       );
       props.signAndSendTx({ tx: tx.build(), boxes: coveringBox.boxes });
     } else {
-      props.showNotification('Insufficient Ergs or Tokens', 'error');
+      props.showNotification(`Insufficient ${TICKER} or tokens`, 'error');
     }
   } catch (e) {
     props.showNotification(`${e}`, 'error');

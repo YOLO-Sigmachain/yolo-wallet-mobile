@@ -11,7 +11,7 @@ import {
   encrypt,
   findWalletAddresses,
   getBase58ExtendedPublicKey,
-  getChain,
+  getChainStrict,
   isValidAddress,
   RootPathWithoutIndex,
 } from '@minotaur-ergo/utils';
@@ -147,6 +147,10 @@ const createReadOnlyWallet = async (
       network_type,
     );
   } else if (address) {
+    // An Ergo address ("9...") is not a YOLO address; refuse it.
+    if (!isValidAddress(address, getChainStrict(network_type).prefix)) {
+      throw Error(`Address is not valid on ${network_type}`);
+    }
     addresses = [
       {
         address,
@@ -194,7 +198,7 @@ const createMultiSigWallet = async (
       throw Error(
         'Only wallet with extended public key allowed for multi-sig wallet creation',
       );
-    const prefix = getChain(wallet.network_type).prefix;
+    const prefix = getChainStrict(wallet.network_type).prefix;
     const addresses = await findWalletAddresses(
       (index: number) =>
         Promise.resolve(

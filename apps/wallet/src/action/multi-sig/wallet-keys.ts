@@ -3,7 +3,7 @@ import { StateWallet } from '@minotaur-ergo/types';
 import {
   bip32,
   createEmptyArrayWithIndex,
-  getChain,
+  getChainStrict,
 } from '@minotaur-ergo/utils';
 
 import { MultiSigDbAction } from '../db';
@@ -15,7 +15,7 @@ const getInputMap = (
   wallet: StateWallet,
   boxes: Array<wasm.ErgoBox>,
 ): BoxAddressMap => {
-  const networkPrefix = getChain(wallet.networkType).prefix;
+  const networkPrefix = getChainStrict(wallet.networkType).prefix;
   const res: BoxAddressMap = {};
   createEmptyArrayWithIndex(boxes.length).forEach((index) => {
     const box = boxes[index];

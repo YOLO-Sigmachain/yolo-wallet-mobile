@@ -5,6 +5,7 @@ import {
   StateAddress,
   TokenBalance,
 } from '@minotaur-ergo/types';
+import { TICKER } from '@minotaur-ergo/utils';
 import {
   Close,
   EditOutlined,
@@ -56,7 +57,7 @@ const AddressViewCard = (props: AddressViewCardPropsType) => {
       <Typography fontSize="2rem" textAlign="center">
         <ErgAmountDisplay amount={BigInt(props.address.balance)} />
         <Typography component="span" color="text.secondary" ml={1}>
-          ERG
+          {TICKER}
         </Typography>
       </Typography>
       <Typography

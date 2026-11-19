@@ -6,6 +6,7 @@ import {
   TxStatus,
   WalletTransactionType,
 } from '@minotaur-ergo/types';
+import { TICKER } from '@minotaur-ergo/utils';
 import {
   Box,
   Card,
@@ -177,7 +178,7 @@ const TransactionItem = (props: TransactionItemPropsType) => {
               letterSpacing: '0.16px',
             }}
           >
-            <ErgAmountDisplay amount={amount} /> <small>ERG</small>
+            <ErgAmountDisplay amount={amount} /> <small>{TICKER}</small>
           </Typography>
 
           <Box display="flex" alignItems="center" gap={1}>

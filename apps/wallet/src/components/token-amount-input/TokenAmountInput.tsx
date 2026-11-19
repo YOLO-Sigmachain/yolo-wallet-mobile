@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 
-import { numberWithDecimalToBigInt, tokenStr } from '@minotaur-ergo/utils';
+import {
+  numberWithDecimalToBigInt,
+  TICKER,
+  tokenStr,
+} from '@minotaur-ergo/utils';
 import { Button, TextField, Typography } from '@mui/material';
 import InputAdornment from '@mui/material/InputAdornment';
 
@@ -44,7 +48,7 @@ const TokenAmountInput = (props: ErgAmountPropsType) => {
         setDecimal({
           amount: 9,
           token: 'erg',
-          name: 'Erg',
+          name: TICKER,
         });
       } else {
         setLoading(true);

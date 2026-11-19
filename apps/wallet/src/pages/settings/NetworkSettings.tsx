@@ -9,12 +9,13 @@ import {
   MAIN_NET_LABEL,
   NETWORK_BACKEND,
   NODE_NETWORK,
-  TEST_NET_LABEL,
 } from '@minotaur-ergo/types';
+import { EXPLORER_BACKEND_ENABLED, YOLO_NETWORKS } from '@minotaur-ergo/utils';
 import { Box, Stack, Tab, Tabs } from '@mui/material';
 
 import { ConfigDbAction } from '@/action/db';
 import BackButtonRouter from '@/components/back-button/BackButtonRouter';
+import NodeUrlWarning from '@/components/node-url-warning/NodeUrlWarning';
 import SolitarySelectField from '@/components/solitary/SolitarySelectField';
 import SolitaryTextField from '@/components/solitary/SolitaryTextField';
 import AppFrame from '@/layouts/AppFrame';
@@ -22,7 +23,10 @@ import { setBackend, setExplorerUrl, setNodeUrl } from '@/store/reducer/config';
 
 const NetworkSettings = () => {
   const [tab, setTab] = useState<string>(MAIN_NET_LABEL);
-  const backends = [EXPLORER_NETWORK, NODE_NETWORK];
+  // YOLO has no explorer API, so only the node URL is shown.
+  const backends = EXPLORER_BACKEND_ENABLED
+    ? [EXPLORER_NETWORK, NODE_NETWORK]
+    : [NODE_NETWORK];
 
   const dispatch = useDispatch();
   const activePinType = useSelector(
@@ -96,25 +100,39 @@ const NetworkSettings = () => {
             },
           }}
         >
-          <Tab tabIndex={0} value={MAIN_NET_LABEL} label={MAIN_NET_LABEL} />
-          <Tab tabIndex={1} value={TEST_NET_LABEL} label={TEST_NET_LABEL} />
+          {YOLO_NETWORKS.map((item, index) => (
+            <Tab
+              key={item.label}
+              tabIndex={index}
+              value={item.label}
+              label={item.displayName}
+            />
+          ))}
         </Tabs>
+        <NodeUrlWarning networkType={tab} />
         <Stack spacing={2}>
           {backends.map((item) => (
             <SolitaryTextField
               key={item}
               value={item === NODE_NETWORK ? network.node : network.explorer}
               label={`${item} URL`}
+              helperText={
+                item === NODE_NETWORK
+                  ? 'A YOLO node with extraIndex enabled.'
+                  : undefined
+              }
               onChange={(url) => setUrl(item, url)}
             />
           ))}
-          <SolitarySelectField
-            key={tab}
-            label="Type"
-            value={network.backend}
-            options={[{ value: EXPLORER_NETWORK }, { value: NODE_NETWORK }]}
-            onChange={setDataBackend}
-          />
+          {EXPLORER_BACKEND_ENABLED ? (
+            <SolitarySelectField
+              key={tab}
+              label="Type"
+              value={network.backend}
+              options={[{ value: EXPLORER_NETWORK }, { value: NODE_NETWORK }]}
+              onChange={setDataBackend}
+            />
+          ) : undefined}
         </Stack>
       </Box>
     </AppFrame>

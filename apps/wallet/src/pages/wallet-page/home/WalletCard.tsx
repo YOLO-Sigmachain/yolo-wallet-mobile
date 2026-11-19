@@ -1,34 +1,17 @@
-import { useNavigate } from 'react-router-dom';
-
 import { MAIN_NET_LABEL, StateWallet } from '@minotaur-ergo/types';
-import { getChain } from '@minotaur-ergo/utils';
-import { ShoppingCartOutlined } from '@mui/icons-material';
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Typography,
-  useTheme,
-} from '@mui/material';
+import { getChain, PRICE_FEEDS_ENABLED, TICKER } from '@minotaur-ergo/utils';
+import { Box, Card, CardContent, Typography } from '@mui/material';
 
 import ErgAmountDisplay from '@/components/amounts-display/ErgAmount';
 import BalanceDisplay from '@/components/balance-display/BalanceDisplay';
 import { WalletTypeLabel } from '@/db/entities/Wallet';
 import BalanceChart from '@/pages/wallets/components/BalanceChart';
-import { getRoute, RouteMap } from '@/router/routerMap';
 
 interface WalletCardPropsType {
   wallet: StateWallet;
 }
 
 const WalletCard = (props: WalletCardPropsType) => {
-  const navigate = useNavigate();
-  const gotoBuy = () => {
-    navigate(getRoute(RouteMap.WalletBuy, { id: props.wallet.id }));
-  };
-  const theme = useTheme();
-
   return (
     <Card
       sx={{
@@ -104,29 +87,9 @@ const WalletCard = (props: WalletCardPropsType) => {
               style={{ fontSize: '1.4rem' }}
               ml={1}
             >
-              ERG
+              {TICKER}
             </Typography>
           </Typography>
-          {props.wallet.networkType === MAIN_NET_LABEL ? (
-            <Button
-              color="secondary"
-              variant="text"
-              startIcon={<ShoppingCartOutlined />}
-              fullWidth={false}
-              sx={{
-                borderWidth: 2,
-                borderColor: theme.palette.secondary.main,
-                borderStyle: 'solid',
-                backgroundColor: '#FFFFFF7F',
-                lineHeight: '1.5rem',
-                fontWeight: 500,
-                py: 1,
-              }}
-              onClick={gotoBuy}
-            >
-              BUY
-            </Button>
-          ) : undefined}
         </Box>
         <Typography color="text.secondary">
           <BalanceDisplay
@@ -137,7 +100,7 @@ const WalletCard = (props: WalletCardPropsType) => {
         </Typography>
         <Box sx={{ height: 56 }} />
       </CardContent>
-      {props.wallet.networkType === MAIN_NET_LABEL ? (
+      {PRICE_FEEDS_ENABLED && props.wallet.networkType === MAIN_NET_LABEL ? (
         <BalanceChart walletId={props.wallet.id} />
       ) : null}
     </Card>

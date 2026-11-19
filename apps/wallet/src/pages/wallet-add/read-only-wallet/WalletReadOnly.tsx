@@ -1,8 +1,11 @@
 import React, { useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { MAIN_NET_LABEL } from '@minotaur-ergo/types';
-import { getBase58ExtendedPublicKey } from '@minotaur-ergo/utils';
+import {
+  DEFAULT_NETWORK_LABEL,
+  getBase58ExtendedPublicKey,
+  getChain,
+} from '@minotaur-ergo/utils';
 import { Button, Grid, Typography } from '@mui/material';
 import CircularProgress from '@mui/material/CircularProgress';
 
@@ -25,7 +28,7 @@ const WalletReadOnly = () => {
   const [creating, setCreating] = useState(false);
   const [values, setValues] = useState({
     name: '',
-    network: MAIN_NET_LABEL,
+    network: DEFAULT_NETWORK_LABEL,
     public: '',
   });
   const STEPS_COUNTS = 2;
@@ -113,6 +116,7 @@ const WalletReadOnly = () => {
         </WalletName>
         <AddressOrXPub
           label="Address or Extended public key"
+          network={getChain(values.network).prefix}
           value={values.public}
           setHasError={setHasError}
           setValue={(newValue) => setParam('public', newValue)}

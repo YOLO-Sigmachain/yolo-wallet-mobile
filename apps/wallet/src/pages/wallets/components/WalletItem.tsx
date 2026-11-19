@@ -9,6 +9,7 @@ import {
   WALLET_FLAG_ENUM,
   WalletType,
 } from '@minotaur-ergo/types';
+import { TICKER } from '@minotaur-ergo/utils';
 import { Star, StarBorder } from '@mui/icons-material';
 import {
   Box,
@@ -140,7 +141,7 @@ const WalletItem = (props: PropsType) => {
           <Box flexGrow={1}>
             <Typography>
               <ErgAmountDisplay amount={amount} />
-              <small>&nbsp;ERG</small>
+              <small>&nbsp;{TICKER}</small>
             </Typography>
             <Typography variant="body2" color="textSecondary">
               <BalanceDisplay

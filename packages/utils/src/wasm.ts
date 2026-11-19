@@ -1,5 +1,6 @@
 import * as wasm from '@minotaur-ergo/ergo-lib';
 import { BoxContent, ENCODING, TokenBalanceBigInt } from '@minotaur-ergo/types';
+import { blake2bHex } from 'blakejs';
 
 import { createEmptyArrayWithIndex } from './array';
 import { getChain } from './network';
@@ -9,6 +10,10 @@ const serializeBox = (box: wasm.ErgoBox) =>
 
 const deserializeBox = (boxEncoded: string) =>
   wasm.ErgoBox.sigma_parse_bytes(Buffer.from(boxEncoded, ENCODING));
+
+// Box id computed from the box bytes (blake2b-256 of the serialized box), not
+// read from any id field.
+const boxIdFromBytes = (bytes: Uint8Array) => blake2bHex(bytes, undefined, 32);
 
 const serializeTx = (tx: wasm.ReducedTransaction | wasm.Transaction) => {
   Buffer.from(tx.sigma_serialize_bytes()).toString(ENCODING);
@@ -92,6 +97,7 @@ const boxesToContent = (
 export {
   serializeBox,
   deserializeBox,
+  boxIdFromBytes,
   serializeTx,
   deserializeTx,
   deserializeSignedTx,

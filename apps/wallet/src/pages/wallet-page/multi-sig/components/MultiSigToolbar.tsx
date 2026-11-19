@@ -61,6 +61,7 @@ const MultiSigToolbar = () => {
         multiSigData.related,
         password,
         context.hints,
+        data.boxes,
       )
         .then((res) => {
           if (res.changed) {

@@ -1,8 +1,8 @@
 import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'io.github.minotaur_ergo.minotaur',
-  appName: 'minotaur',
+  appId: 'org.yolo.wallet',
+  appName: 'YOLO Wallet',
   webDir: 'dist',
   android: {
     allowMixedContent: true,

@@ -5,6 +5,7 @@ import {
   WALLET_FLAG_ENUM,
   WalletType,
 } from '@minotaur-ergo/types';
+import { TICKER } from '@minotaur-ergo/utils';
 import { VisibilityOutlined } from '@mui/icons-material';
 import { Box, Stack } from '@mui/material';
 
@@ -96,7 +97,7 @@ const LocalSettings = (props: LocalSettingsPropsType) => {
           uncheckedDescription="Hide"
           value={props.wallet.showTxDetails}
           onChange={setShowTxDetails}
-          helperText="Show total ERG and tokens when opening a transaction to sign."
+          helperText={`Show total ${TICKER} and tokens when opening a transaction to sign.`}
         />
         <DisplayInHoneyMode wallet={props.wallet} />
       </Stack>

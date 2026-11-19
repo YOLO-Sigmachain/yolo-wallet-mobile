@@ -5,7 +5,11 @@ import {
   InternalBoxLoadedData,
   StateWallet,
 } from '@minotaur-ergo/types';
-import { createEmptyArray, getChain } from '@minotaur-ergo/utils';
+import {
+  assertNodeIdentity,
+  createEmptyArray,
+  getChain,
+} from '@minotaur-ergo/utils';
 
 import { BoxDbAction } from '@/action/db';
 
@@ -71,6 +75,10 @@ const fetchBoxesFromNetwork = async (
   boxes: Array<wasm.ErgoBox | undefined>,
   wallet: StateWallet,
 ): Promise<Array<wasm.ErgoBox>> => {
+  // Input boxes are only read from a YOLO node (throws otherwise).
+  if (boxIds.some((_boxId, index) => boxes[index] === undefined)) {
+    await assertNodeIdentity(wallet.networkType);
+  }
   const network = getChain(wallet.networkType).getNetwork();
   const res: Array<wasm.ErgoBox> = [];
   for (let index = 0; index < boxIds.length; index++) {
