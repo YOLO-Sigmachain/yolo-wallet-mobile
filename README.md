@@ -1,5 +1,17 @@
 # Minotaur Wallet for Ergo
 
+## About this fork
+
+This is the YOLO SigmaChain fork of [Minotaur Wallet](https://github.com/minotaur-ergo/minotaur-wallet).
+
+- **Starts from:** upstream commit `fb03aa6522227b7b64dc7752f56e7f9639df95d1`, 32 commits after tag `v4.2.0`.
+- **What changes:**
+  - Builds the wallet for the YOLO chain: address prefix 32 for mainnet and 16 for testnet, 30 second block time, and a check of the node's chain identity before sync and before a transaction is sent.
+  - Bundles a vendored signing library, `ergo-lib-wasm` version `0.28.0-yolo.2`, in `vendor/ergo-lib-wasm`.
+  - YOLO name and logo, and a paste box for when the browser refuses clipboard access.
+- **Compare with upstream:** Every change is in the commits after the starting commit above. GitHub's compare view against the upstream project shows them.
+- **Licence:** the upstream project does not state one. Publication of this fork is pending confirmation from the upstream authors.
+
 <img src="https://github.com/minotaur-ergo/minotaur-wallet/blob/dev/images/screen.png" align="right"  width="300" alt="screenShot" title="ScreenShot">
 
 This is the first multi-platform wallet for Ergo.
