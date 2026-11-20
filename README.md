@@ -1,6 +1,4 @@
-# Minotaur Wallet for Ergo
-
-## About this fork
+# YOLO mobile wallet
 
 This is the YOLO SigmaChain fork of [Minotaur Wallet](https://github.com/minotaur-ergo/minotaur-wallet).
 
@@ -10,7 +8,15 @@ This is the YOLO SigmaChain fork of [Minotaur Wallet](https://github.com/minotau
   - Bundles a vendored signing library, `ergo-lib-wasm` version `0.28.0-yolo.2`, in `vendor/ergo-lib-wasm`.
   - YOLO name and logo, and a paste box for when the browser refuses clipboard access.
 - **Compare with upstream:** Every change is in the commits after the starting commit above. GitHub's compare view against the upstream project shows them.
-- **Licence:** the upstream project does not state one. Publication of this fork is pending confirmation from the upstream authors.
+- **Licence:** the upstream project carried the MIT licence until February 2022 and has had no licence file since. The maintainers were asked in November 2026 and gave their go-ahead for this fork. There is no written licence from upstream yet.
+
+---
+
+## Upstream README
+
+Everything below is the README of Minotaur Wallet, kept as upstream wrote it. It describes the upstream project, not this fork. Its download links and the tip address are upstream's. No build of this fork has been released.
+
+# Minotaur Wallet for Ergo
 
 <img src="https://github.com/minotaur-ergo/minotaur-wallet/blob/dev/images/screen.png" align="right"  width="300" alt="screenShot" title="ScreenShot">
 
