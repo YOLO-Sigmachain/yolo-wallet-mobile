@@ -27,3 +27,5 @@ dist-ssr
 apps/wallet/public/icons/
 tsconfig.tsbuildinfo
 **/coverage/*
+apps/wallet/tsconfig.node.tsbuildinfo
+packages/http/android/build/
