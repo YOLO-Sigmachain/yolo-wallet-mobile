@@ -14,6 +14,10 @@ import ErgoNodeNetwork from './node';
 
 const GENESIS = 'a'.repeat(64);
 
+// Block 1 of the public YOLO testnet.
+const TESTNET_GENESIS =
+  '766a3b2b89e7def1ec3718a304685f42f1924c07fdd39cce012b7cf3901df76b';
+
 // A node network whose two identity requests are stubbed.
 const stubNode = (
   url: string,
@@ -45,9 +49,9 @@ beforeEach(() => clearNodeIdentityCache());
 afterEach(() => vi.useRealTimers());
 
 describe('node identity check', () => {
-  it('has no genesis header id set yet (the chain has no genesis)', () => {
+  it('has the testnet genesis header id, and none for mainnet yet', () => {
     expect(YOLO_MAINNET.genesisHeaderId).toBeUndefined();
-    expect(YOLO_TESTNET.genesisHeaderId).toBeUndefined();
+    expect(YOLO_TESTNET.genesisHeaderId).toBe(TESTNET_GENESIS);
   });
 
   /**
@@ -176,11 +180,37 @@ describe('node identity check', () => {
   });
 
   /**
-   * @target Testnet without a genesis id: no check and no request
+   * @target The YOLO testnet config is checked against its genesis block
+   * @scenario a node with another block at height 1, then a YOLO testnet node
+   * @expect the first is refused, the second accepted
    */
-  it('does not check a testnet node while genesisHeaderId is unset', async () => {
+  it('checks a testnet node against the testnet genesis block', async () => {
+    const other = stubNode('http://127.0.0.1:9052', {
+      headerIds: async () => ['b'.repeat(64)],
+    });
+    const refused = await checkNodeIdentity(YOLO_TESTNET, other.network);
+    expect(refused.valid).toBe(false);
+    expect(refused.unreachable).toBe(false);
+
+    const yolo = stubNode('http://127.0.0.1:9153', {
+      headerIds: async () => [TESTNET_GENESIS],
+    });
+    expect((await checkNodeIdentity(YOLO_TESTNET, yolo.network)).valid).toBe(
+      true,
+    );
+    expect(yolo.asked).toEqual(['blocks/at/1']);
+  });
+
+  /**
+   * @target A testnet config without a genesis id: no check and no request
+   */
+  it('does not check a testnet node when genesisHeaderId is unset', async () => {
+    const config: YoloNetworkConfig = {
+      ...YOLO_TESTNET,
+      genesisHeaderId: undefined,
+    };
     const { network, asked } = stubNode('http://127.0.0.1:9052', {});
-    expect((await checkNodeIdentity(YOLO_TESTNET, network)).valid).toBe(true);
+    expect((await checkNodeIdentity(config, network)).valid).toBe(true);
     expect(asked).toEqual([]);
   });
 

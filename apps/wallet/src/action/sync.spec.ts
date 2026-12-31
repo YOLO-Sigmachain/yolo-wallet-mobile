@@ -5,7 +5,12 @@ import {
   TEST_NET_LABEL,
   WalletType,
 } from '@minotaur-ergo/types';
-import { getChain, NodeIdentityError, setUrl } from '@minotaur-ergo/utils';
+import {
+  getChain,
+  NodeIdentityError,
+  setUrl,
+  YOLO_TESTNET,
+} from '@minotaur-ergo/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { syncWallet } from './sync';
@@ -87,9 +92,15 @@ const wallet = (networkType: string): StateWallet => ({
 const FULL_HEIGHT = 10_000;
 const INDEXED_HEIGHT = 9_000;
 
-const stubNetwork = (label: string, url: string) => {
+// blockOneId is what the node answers on /blocks/at/1 (the identity check).
+const stubNetwork = (
+  label: string,
+  url: string,
+  blockOneId = YOLO_TESTNET.genesisHeaderId,
+) => {
   setUrl(label, { backend: NETWORK_BACKEND.NODE, node: url, explorer: '' });
   const network = getChain(label).getNetwork();
+  Object.assign(network, { getHeaderIdsAt: async () => [blockOneId] });
   network.getHeight = async () => FULL_HEIGHT;
   network.getAddressInfo = async () => ({ nanoErgs: 0n, tokens: [] });
   const syncBoxes = vi.fn(
@@ -163,6 +174,24 @@ describe('wallet sync', () => {
       throw { response: { status: 400 } };
     };
     await expect(syncWallet(wallet(MAIN_NET_LABEL))).rejects.toBeInstanceOf(
+      NodeIdentityError,
+    );
+    expect(syncBoxes).not.toHaveBeenCalled();
+    expect(db.address.getWalletAddresses).not.toHaveBeenCalled();
+  });
+
+  /**
+   * @target Testnet sync refuses a node of another chain
+   * @scenario the node's block at height 1 is not the YOLO testnet's
+   * @expect syncWallet throws a NodeIdentityError before any sync request
+   */
+  it('refuses a testnet node with another genesis block', async () => {
+    const { syncBoxes } = stubNetwork(
+      TEST_NET_LABEL,
+      'http://127.0.0.1:9052',
+      'b'.repeat(64),
+    );
+    await expect(syncWallet(wallet(TEST_NET_LABEL))).rejects.toBeInstanceOf(
       NodeIdentityError,
     );
     expect(syncBoxes).not.toHaveBeenCalled();

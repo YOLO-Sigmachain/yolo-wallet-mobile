@@ -93,7 +93,10 @@ export const YOLO_TESTNET: YoloNetworkConfig = {
   displayName: 'YOLO Testnet',
   prefix: NetworkPrefix.Testnet, // 16, P2PK addresses start with "3"
   defaultNodeUrl: 'http://127.0.0.1:9153',
-  explorerFrontUrl: EXPLORER_URL_PLACEHOLDER,
+  explorerFrontUrl: 'https://testnet-explorer.yolochain.org',
+  // Block 1 of the public YOLO testnet (/blocks/at/1).
+  genesisHeaderId:
+    '766a3b2b89e7def1ec3718a304685f42f1924c07fdd39cce012b7cf3901df76b',
 };
 
 export const YOLO_NETWORKS: Array<YoloNetworkConfig> = [

@@ -113,12 +113,19 @@ describe('YOLO chain config', () => {
   });
 
   /**
-   * @target Explorer link base is a placeholder and no Ergo host remains
+   * @target Explorer link base
+   * @expect testnet the public testnet explorer, mainnet still a placeholder,
+   * and no Ergo host remains
    */
-  it('has no Ergo explorer host', () => {
+  it('has the expected explorer hosts and no Ergo explorer host', () => {
     expect(isPlaceholderUrl(EXPLORER_URL_PLACEHOLDER)).toBe(true);
+    expect(getChain(MAIN_NET_LABEL).getExplorerFront()).toBe(
+      EXPLORER_URL_PLACEHOLDER,
+    );
+    expect(getChain(TEST_NET_LABEL).getExplorerFront()).toBe(
+      'https://testnet-explorer.yolochain.org',
+    );
     for (const chain of availableNetworks) {
-      expect(chain.getExplorerFront()).toBe(EXPLORER_URL_PLACEHOLDER);
       expect(chain.getExplorerFront()).not.toContain('ergoplatform');
     }
   });
