@@ -313,7 +313,7 @@ const hasExplorer = (networkType: string) =>
 const openTxInBrowser = (networkType: string, txId: string) => {
   if (!hasExplorer(networkType)) return;
   const explorerFront = getChain(networkType).getExplorerFront();
-  openInBrowser(`${explorerFront}/en/transactions/${txId}`);
+  openInBrowser(`${explorerFront}/tx/${txId}`);
 };
 
 const getValidInputBoxes = (

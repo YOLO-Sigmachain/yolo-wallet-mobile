@@ -1,5 +1,9 @@
 import * as wasm from '@minotaur-ergo/ergo-lib';
-import { MAIN_NET_LABEL, NETWORK_BACKEND } from '@minotaur-ergo/types';
+import {
+  MAIN_NET_LABEL,
+  NETWORK_BACKEND,
+  TEST_NET_LABEL,
+} from '@minotaur-ergo/types';
 import {
   getChain,
   NodeIdentityError,
@@ -8,12 +12,16 @@ import {
 } from '@minotaur-ergo/utils';
 import { describe, expect, it, vi } from 'vitest';
 
-import { generateCandidates, sendSignedTx } from './tx';
+import { generateCandidates, openTxInBrowser, sendSignedTx } from './tx';
+
+const opened = vi.hoisted(() => [] as Array<string>);
 
 // ---- modules that pull in typeorm / capacitor ----
 vi.mock('@/action/db', () => ({}));
 vi.mock('@/action/wallet', () => ({ getProver: async () => undefined }));
-vi.mock('@/utils/browser', () => ({ default: () => undefined }));
+vi.mock('@/utils/browser', () => ({
+  default: (url: string) => opened.push(url),
+}));
 
 const addressFor = (seed: number, prefix: wasm.NetworkPrefix) =>
   wasm.SecretKey.dlog_from_bytes(Uint8Array.from(Buffer.alloc(32, seed)))
@@ -110,5 +118,22 @@ describe('sending a signed transaction', () => {
       txId: 'id',
     });
     expect(sent).toEqual([signed]);
+  });
+});
+
+describe('transaction link', () => {
+  /**
+   * @target The link uses the YOLO explorer's page shape, /tx/{id}
+   * @expect testnet opens the transaction page; mainnet has no explorer yet,
+   * so nothing is opened
+   */
+  it('opens the explorer page of a transaction', () => {
+    const txId = 'a'.repeat(64);
+    openTxInBrowser(MAIN_NET_LABEL, txId);
+    expect(opened).toEqual([]);
+    openTxInBrowser(TEST_NET_LABEL, txId);
+    expect(opened).toEqual([
+      `https://testnet-explorer.yolochain.org/tx/${txId}`,
+    ]);
   });
 });
