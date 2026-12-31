@@ -10,7 +10,11 @@ import {
   NETWORK_BACKEND,
   NODE_NETWORK,
 } from '@minotaur-ergo/types';
-import { EXPLORER_BACKEND_ENABLED, YOLO_NETWORKS } from '@minotaur-ergo/utils';
+import {
+  DEFAULT_NETWORK_LABEL,
+  EXPLORER_BACKEND_ENABLED,
+  YOLO_NETWORKS,
+} from '@minotaur-ergo/utils';
 import { Box, Stack, Tab, Tabs } from '@mui/material';
 
 import { ConfigDbAction } from '@/action/db';
@@ -22,7 +26,7 @@ import AppFrame from '@/layouts/AppFrame';
 import { setBackend, setExplorerUrl, setNodeUrl } from '@/store/reducer/config';
 
 const NetworkSettings = () => {
-  const [tab, setTab] = useState<string>(MAIN_NET_LABEL);
+  const [tab, setTab] = useState<string>(DEFAULT_NETWORK_LABEL);
   // YOLO has no explorer API, so only the node URL is shown.
   const backends = EXPLORER_BACKEND_ENABLED
     ? [EXPLORER_NETWORK, NODE_NETWORK]

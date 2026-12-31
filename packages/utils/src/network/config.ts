@@ -105,7 +105,8 @@ export const YOLO_NETWORKS: Array<YoloNetworkConfig> = [
   YOLO_TESTNET,
 ];
 
-export const DEFAULT_NETWORK_LABEL = YOLO_MAINNET.label;
+// YOLO has no mainnet yet; this returns to mainnet when it has one.
+export const DEFAULT_NETWORK_LABEL = YOLO_TESTNET.label;
 
 export const isKnownNetwork = (label: string | undefined) =>
   YOLO_NETWORKS.some((item) => item.label === label);

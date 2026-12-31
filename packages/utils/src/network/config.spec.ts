@@ -79,7 +79,7 @@ describe('YOLO chain config', () => {
     expect(isKnownNetwork('Main Net')).toBe(false);
     expect(isKnownNetwork('Test Net')).toBe(false);
     expect(() => getNetworkConfig('Main Net')).toThrow();
-    expect(DEFAULT_NETWORK_LABEL).toBe(MAIN_NET_LABEL);
+    expect(DEFAULT_NETWORK_LABEL).toBe(TEST_NET_LABEL);
   });
 
   /**
