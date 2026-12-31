@@ -1,7 +1,7 @@
 import { APP_NAME } from '@minotaur-ergo/utils';
 import { Box, styled, Typography, useTheme } from '@mui/material';
 
-import MinotaurLogo from '../../components/splash/MinotaurLogo';
+import AppLogo from '../../components/splash/AppLogo';
 
 const SplashBox = styled(Box)(
   ({ theme }) => `
@@ -62,8 +62,12 @@ const Splash = () => {
           />
         </svg>
       </Box>
-      <MinotaurLogo
-        style={{ width: '80%', filter: 'drop-shadow(0px 4px 6px #00000088)' }}
+      <AppLogo
+        style={{
+          width: '80%',
+          maxWidth: 180,
+          filter: 'drop-shadow(0px 4px 6px #00000088)',
+        }}
       />
       <Typography variant="h1" color="primary.light">
         {APP_NAME}
