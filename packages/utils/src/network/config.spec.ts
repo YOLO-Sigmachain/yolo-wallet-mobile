@@ -97,10 +97,13 @@ describe('YOLO chain config', () => {
 
   /**
    * @target Default node URLs
-   * @expect testnet local node on 9153, mainnet a placeholder that never resolves
+   * @expect testnet the public testnet node over https, mainnet a placeholder
+   * that never resolves
    */
   it('has the expected default node URLs', () => {
-    expect(YOLO_TESTNET.defaultNodeUrl).toBe('http://127.0.0.1:9153');
+    expect(YOLO_TESTNET.defaultNodeUrl).toBe(
+      'https://testnet-node.yolochain.org',
+    );
     expect(YOLO_MAINNET.defaultNodeUrl).toBe(MAINNET_NODE_URL_PLACEHOLDER);
     expect(new URL(MAINNET_NODE_URL_PLACEHOLDER).hostname).toMatch(
       /\.invalid$/,

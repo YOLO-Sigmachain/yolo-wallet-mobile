@@ -92,7 +92,8 @@ export const YOLO_TESTNET: YoloNetworkConfig = {
   label: TEST_NET_LABEL,
   displayName: 'YOLO Testnet',
   prefix: NetworkPrefix.Testnet, // 16, P2PK addresses start with "3"
-  defaultNodeUrl: 'http://127.0.0.1:9153',
+  // Public testnet node (indexed). It serves only the calls this wallet makes.
+  defaultNodeUrl: 'https://testnet-node.yolochain.org',
   explorerFrontUrl: 'https://testnet-explorer.yolochain.org',
   // Block 1 of the public YOLO testnet (/blocks/at/1).
   genesisHeaderId:
