@@ -5,9 +5,16 @@ import {
   NODE_NETWORK,
   TEST_NET_LABEL,
 } from '@minotaur-ergo/types';
+import { isPlaceholderUrl } from '@minotaur-ergo/utils';
 import { describe, expect, it, vi } from 'vitest';
 
-import { loadBackend, splitKnownNetworkWallets } from './useInitConfig';
+import { DEFAULT_NODE } from '@/utils/const';
+
+import {
+  loadBackend,
+  loadNodeUrl,
+  splitKnownNetworkWallets,
+} from './useInitConfig';
 
 // ---- modules that pull in typeorm / capacitor ----
 vi.mock('@/action/db', () => ({}));
@@ -26,6 +33,20 @@ describe('stored config and wallets on load', () => {
     expect(loadBackend('Explorer')).toBe(NETWORK_BACKEND.NODE);
     expect(loadBackend(NODE_NETWORK)).toBe(NETWORK_BACKEND.NODE);
     expect(loadBackend('')).toBe(NETWORK_BACKEND.NODE);
+  });
+
+  /**
+   * @target An empty saved node URL gives the network's default node
+   * @expect empty and blank values give the default, any other value is kept;
+   * the mainnet default is still the placeholder, so its warning still shows
+   */
+  it('uses the default node when the saved node URL is empty', () => {
+    expect(loadNodeUrl('', DEFAULT_NODE.testnet)).toBe(DEFAULT_NODE.testnet);
+    expect(loadNodeUrl('  ', DEFAULT_NODE.testnet)).toBe(DEFAULT_NODE.testnet);
+    expect(loadNodeUrl('http://node:9153', DEFAULT_NODE.testnet)).toBe(
+      'http://node:9153',
+    );
+    expect(isPlaceholderUrl(loadNodeUrl('', DEFAULT_NODE.mainnet))).toBe(true);
   });
 
   /**

@@ -47,6 +47,10 @@ const loadBackend = (value: string) =>
     ? NETWORK_BACKEND.EXPLORER
     : NETWORK_BACKEND.NODE;
 
+// An empty saved node URL means the network's default node.
+const loadNodeUrl = (value: string, defaultUrl: string) =>
+  value.trim() === '' ? defaultUrl : value;
+
 // Wallets stored with a label that is not a YOLO network (for example an
 // upstream 'Main Net' wallet) are left out of the active set. Their data stays
 // in the database; the wallet list shows one warning with their count.
@@ -127,7 +131,10 @@ const useInitConfig = () => {
               config.network.mainnet.backend = loadBackend(item.value);
               break;
             case ConfigType.MainnetNodeUrl:
-              config.network.mainnet.node = item.value;
+              config.network.mainnet.node = loadNodeUrl(
+                item.value,
+                DEFAULT_NODE.mainnet,
+              );
               break;
             case ConfigType.MainnetExplorerUrl:
               config.network.mainnet.explorer = item.value;
@@ -136,7 +143,10 @@ const useInitConfig = () => {
               config.network.testnet.backend = loadBackend(item.value);
               break;
             case ConfigType.TestnetNodeUrl:
-              config.network.testnet.node = item.value;
+              config.network.testnet.node = loadNodeUrl(
+                item.value,
+                DEFAULT_NODE.testnet,
+              );
               break;
             case ConfigType.TestnetExplorerUrl:
               config.network.testnet.explorer = item.value;
@@ -190,6 +200,6 @@ const useInitConfig = () => {
   return { initialized: configLoaded && initialized };
 };
 
-export { loadBackend, splitKnownNetworkWallets };
+export { loadBackend, loadNodeUrl, splitKnownNetworkWallets };
 
 export default useInitConfig;
