@@ -11,7 +11,7 @@ import {
   setUrl,
   YOLO_TESTNET,
 } from '@minotaur-ergo/utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { syncWallet } from './sync';
 
@@ -128,6 +128,8 @@ beforeEach(() => {
     );
 });
 
+afterEach(() => vi.useRealTimers());
+
 describe('wallet sync', () => {
   /**
    * @target The balance safety-net check runs after a sync that saved the
@@ -196,5 +198,63 @@ describe('wallet sync', () => {
     );
     expect(syncBoxes).not.toHaveBeenCalled();
     expect(db.address.getWalletAddresses).not.toHaveBeenCalled();
+  });
+
+  /**
+   * @target The node is asked for one address at a time
+   * @scenario three addresses; every node call takes 100 ms; the balance call
+   * of the first address and the box sync of the first address fail
+   * @expect each address starts only after the one before has settled, box
+   * syncs are 250 ms apart, a failed address does not stop the others, and
+   * nothing is waited for after the last address
+   */
+  it('syncs the addresses of a wallet one after another', async () => {
+    vi.useFakeTimers();
+    const start = Date.now();
+    const log: Array<string> = [];
+    const call = async (name: string, address: string) => {
+      log.push(`${Date.now() - start} ${name} ${address} start`);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      log.push(`${Date.now() - start} ${name} ${address} end`);
+      if (address === 'a1') throw new Error('node refused');
+    };
+    const { network, syncBoxes } = stubNetwork(
+      TEST_NET_LABEL,
+      'http://127.0.0.1:4',
+    );
+    db.address.getWalletAddresses.mockImplementationOnce(async () =>
+      [1, 2, 3].map((id) => ({
+        id,
+        address: `a${id}`,
+        process_height: 8_000,
+        network_type: '',
+      })),
+    );
+    network.getAddressInfo = async (address) => {
+      await call('info', address);
+      return { nanoErgs: 0n, tokens: [] };
+    };
+    syncBoxes.mockImplementation(async (address) => {
+      await call('boxes', address);
+      return true;
+    });
+    const done = syncWallet(wallet(TEST_NET_LABEL));
+    await vi.runAllTimersAsync();
+    await done;
+    expect(log).toEqual([
+      '0 info a1 start',
+      '100 info a1 end',
+      '100 info a2 start',
+      '200 info a2 end',
+      '200 info a3 start',
+      '300 info a3 end',
+      '300 boxes a1 start',
+      '400 boxes a1 end',
+      '650 boxes a2 start',
+      '750 boxes a2 end',
+      '1000 boxes a3 start',
+      '1100 boxes a3 end',
+    ]);
+    expect(Date.now() - start).toBe(1100);
   });
 });

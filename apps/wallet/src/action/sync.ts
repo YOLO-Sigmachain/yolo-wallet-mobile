@@ -171,6 +171,12 @@ const verifyAddress = async (addressId: number) => {
   }
 };
 
+// Wait between the box syncs of two addresses. The public testnet node allows
+// 5 requests a second from one client address.
+const ADDRESS_SYNC_PAUSE_MS = 250;
+
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 const syncWallet = async (wallet: StateWallet) => {
   // Refuse to sync from a node that is not a YOLO node (throws).
   await assertNodeIdentity(wallet.networkType);
@@ -183,51 +189,50 @@ const syncWallet = async (wallet: StateWallet) => {
     `[sync] wallet id=${wallet.id} addresses:`,
     addresses.map((item) => `${item.id}:${item.address}`),
   );
-  try {
-    await Promise.all(
-      addresses.map(async (address) => {
-        await syncInfo(network, address);
-      }),
-    );
-  } catch (e) {
-    console.log(e);
+  // One address at a time: asking for all of them at once runs into the
+  // request limit of a public node when a wallet has many addresses.
+  for (const address of addresses) {
+    try {
+      await syncInfo(network, address);
+    } catch (e) {
+      console.log(e);
+    }
   }
-  await Promise.all(
-    addresses.map(async (address) => {
-      try {
-        // syncBoxes reports the height it saved through this callback. On
-        // the node backend that is the indexed height, which can be below
-        // the full height, so the balance check is gated on it.
-        let savedHeight: number | undefined;
-        const syncResult = await network.syncBoxes(
-          address.address,
-          address.process_height,
-          async (newHeight) => {
-            await AddressDbAction.getInstance().updateAddressHeight(
-              address.id,
-              newHeight,
-            );
-            savedHeight = newHeight;
-          },
-          (info) => BoxDbAction.getInstance().insertOrUpdateBox(info, address),
-          (boxId, details) =>
-            BoxDbAction.getInstance().spendBox(boxId, details),
+  for (const [index, address] of addresses.entries()) {
+    if (index > 0) await pause(ADDRESS_SYNC_PAUSE_MS);
+    try {
+      // syncBoxes reports the height it saved through this callback. On
+      // the node backend that is the indexed height, which can be below
+      // the full height, so the balance check is gated on it.
+      let savedHeight: number | undefined;
+      const syncResult = await network.syncBoxes(
+        address.address,
+        address.process_height,
+        async (newHeight) => {
+          await AddressDbAction.getInstance().updateAddressHeight(
+            address.id,
+            newHeight,
+          );
+          savedHeight = newHeight;
+        },
+        (info) => BoxDbAction.getInstance().insertOrUpdateBox(info, address),
+        (boxId, details) => BoxDbAction.getInstance().spendBox(boxId, details),
+      );
+      if (syncResult && savedHeight !== undefined) {
+        const dbAddresses = await AddressDbAction.getInstance().getAddressById(
+          address.id,
         );
-        if (syncResult && savedHeight !== undefined) {
-          const dbAddresses =
-            await AddressDbAction.getInstance().getAddressById(address.id);
-          if (
-            dbAddresses.length > 0 &&
-            dbAddresses[0].process_height === savedHeight
-          ) {
-            await verifyAddress(address.id);
-          }
+        if (
+          dbAddresses.length > 0 &&
+          dbAddresses[0].process_height === savedHeight
+        ) {
+          await verifyAddress(address.id);
         }
-      } catch (e) {
-        console.log(e);
       }
-    }),
-  );
+    } catch (e) {
+      console.log(e);
+    }
+  }
   await syncAssets(network, wallet.networkType, height);
 };
 
