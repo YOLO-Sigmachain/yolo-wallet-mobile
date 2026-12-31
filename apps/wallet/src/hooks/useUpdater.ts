@@ -63,6 +63,11 @@ const useUpdater = () => {
           })
           .catch((e) => {
             console.log(`[sync] failed wallet id=${wallet.id}`, e);
+            // Count a failed wallet as done for this round. Otherwise the
+            // effect picks the same wallet again at once and retries with no
+            // pause, the other wallets never get a turn and the refresh timer
+            // below never starts. The wallet is tried again next round.
+            store.dispatch(addUpdatedWallets(wallet.id));
           })
           .finally(() => {
             syncing.current = false;
@@ -87,7 +92,9 @@ const useUpdater = () => {
     }
   }, [refresh, loading, timer]);
   useEffect(() => {
-    if (updatedWallets.length === wallets.length && !timer) {
+    // An id left in updatedWallets by a wallet deleted mid-round would keep the
+    // lengths from ever matching, so the refresh timer would never start again.
+    if (wallets.every((item) => updatedWallets.includes(item.id)) && !timer) {
       const timer = setTimeout(() => {
         store.dispatch(forceRefresh(true));
         setTimer(undefined);
