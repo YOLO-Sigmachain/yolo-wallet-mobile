@@ -14,7 +14,7 @@ This is the YOLO SigmaChain fork of [Minotaur Wallet](https://github.com/minotau
 
 ## Upstream README
 
-Everything below is the README of Minotaur Wallet, kept as upstream wrote it. It describes the upstream project, not this fork. Its download links and the tip address are upstream's. No build of this fork has been released.
+Everything below is the README of Minotaur Wallet, kept as upstream wrote it. It describes the upstream project, not this fork. Its download links and the tip address are upstream's. The only builds of this fork are test builds for the public YOLO testnet, on this repository's releases page.
 
 # Minotaur Wallet for Ergo
 
